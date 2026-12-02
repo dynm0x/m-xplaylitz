@@ -7,6 +7,13 @@ let tracks = [];
 let currentIndex = -1;
 let queue = [];
 let recent = [];
+try { recent = JSON.parse(localStorage.getItem('m0xplaylitz-recent') || '[]') || []; } catch { recent = []; }
+let favorites = new Set();
+try { favorites = new Set(JSON.parse(localStorage.getItem('m0xplaylitz-favorites') || '[]')); } catch { favorites = new Set(); }
+let sortMode = localStorage.getItem('m0xplaylitz-sort') || 'library';
+const cap = window.Capacitor;
+const isNativeApp = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+const deckUrls = [null, null];
 let playlists = {};
 let activeDeck = 0;
 let audioCtx = null;
@@ -49,6 +56,14 @@ function dbGetAll() {
     const req = tx.objectStore('tracks').getAll();
     req.onsuccess = () => resolve(req.result || []);
     req.onerror = () => reject(req.error);
+  });
+}
+function dbDelete(id) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('tracks', 'readwrite');
+    tx.objectStore('tracks').delete(id);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
   });
 }
 function makeId() { return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`; }
@@ -204,10 +219,11 @@ async function initAudio() {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) throw new Error('Web Audio is not supported in this browser.');
     audioCtx = new AudioContextClass();
+    const eqInput = buildEq();
     audios.forEach((audio, index) => {
       const source = audioCtx.createMediaElementSource(audio);
       const gain = audioCtx.createGain();
-      source.connect(gain).connect(audioCtx.destination);
+      source.connect(gain).connect(eqInput);
       gain.gain.value = index === activeDeck ? 1 : 0;
       gains[index] = gain;
     });
@@ -217,10 +233,12 @@ async function initAudio() {
 
 async function loadLibrary() {
   db = await openDB();
-  tracks = await dbGetAll();
+  tracks = (await dbGetAll()).sort((a, b) => (a.added || 0) - (b.added || 0));
   render();
   // Re-scan older imported MP3s that were saved before artwork support worked.
   scanMissingArtwork();
+  // After the first successful scan, look for new songs in the Music folder on every launch.
+  if (isNativeApp && localStorage.getItem('m0xplaylitz-autoscan') === '1') scanDeviceMusic({ silent: true });
 }
 async function scanMissingArtwork() {
   let changed = false;
@@ -238,12 +256,7 @@ async function scanMissingArtwork() {
 async function addFiles(fileList, fromMusicFolder = false) {
   let selectedFiles = [...fileList];
   if (fromMusicFolder) {
-    const roots = [...new Set(selectedFiles.map(file => (file.webkitRelativePath || '').split('/')[0]).filter(Boolean))];
-    if (!roots.length || roots.some(root => root.toLowerCase() !== 'music')) {
-      alert('Please choose the folder named Music on your device. The app only imports audio from that folder.');
-      $('folderPicker').value = '';
-      return;
-    }
+    // Any folder works; only audio files inside it are imported.
     selectedFiles = selectedFiles.filter(file => (file.webkitRelativePath || '').split('/').length > 1);
   }
   const files = selectedFiles.filter(file => file.type.startsWith('audio/') || supported.test(file.name));
@@ -260,7 +273,7 @@ async function addFiles(fileList, fromMusicFolder = false) {
       await dbPut({ id: makeId(), name: file.name, title: titleFrom(file.name), artist: 'Local file', size: file.size, lastModified: file.lastModified || 0, blob: file, artwork: cover, added: Date.now() });
     }
   }
-  tracks = await dbGetAll();
+  tracks = (await dbGetAll()).sort((a, b) => (a.added || 0) - (b.added || 0));
   $('sectionTitle').textContent = 'Your tracks';
   render();
   $('filePicker').value = '';
@@ -288,7 +301,10 @@ function render() {
   if (!$('searchInput')) return;
   const query = $('searchInput').value.toLowerCase();
   let list = tracks.filter(t => `${t.title} ${t.artist} ${t.name}`.toLowerCase().includes(query));
-  if (view === 'recent') list = list.filter(t => recent.includes(t.id));
+  $('sortSelect').hidden = !(view === 'all' || view === 'favorites');
+  if (view === 'recent') list = recent.map(id => list.find(t => t.id === id)).filter(Boolean);
+  else if (view === 'favorites') list = list.filter(t => favorites.has(t.id));
+  if (view === 'all' || view === 'favorites') list = sortTracks(list);
   if (view === 'playlists') {
     if (!selectedPlaylist) {
       $('trackCount').textContent = `${Object.keys(playlists).length} PLAYLISTS`;
@@ -319,8 +335,8 @@ function render() {
   $('trackCount').textContent = `${list.length} TRACK${list.length === 1 ? '' : 'S'}`;
   $('trackList').innerHTML = list.length ? list.map(track => {
     const index = tracks.findIndex(item => item.id === track.id);
-    return `<div class="track-row ${index === currentIndex ? 'playing' : ''}">${thumb(track)}<div class="track-info"><strong>${esc(track.title)}</strong><span>${esc(track.artist || 'Local file')}</span></div><span class="track-duration">${track.duration ? fmt(track.duration) : '—:—'}</span><div class="row-actions"><button data-play="${index}" title="Play">▶</button><button data-queue="${index}" title="Add to queue">＋</button><button data-playlist="${index}" title="Add to playlist">▤</button></div></div>`;
-  }).join('') : `<div class="empty-state"><div class="empty-icon">♫</div><h3>${tracks.length ? 'No matches found' : 'Your music starts here'}</h3><p>${tracks.length ? 'Try another search.' : 'Add music files from your device.'}</p><button class="primary-btn" id="emptyAddBtn">Choose music</button></div>`;
+    return `<div class="track-row ${index === currentIndex ? 'playing' : ''}">${thumb(track)}<div class="track-info"><strong>${esc(track.title)}</strong><span>${esc(track.artist || 'Local file')}</span></div><span class="track-duration">${track.duration ? fmt(track.duration) : '—:—'}</span><div class="row-actions"><button data-play="${index}" title="Play">▶</button><button data-queue="${index}" title="Add to queue">＋</button><button data-playlist="${index}" title="Add to playlist">▤</button><button data-fav="${index}" class="fav ${favorites.has(track.id) ? 'on' : ''}" title="${favorites.has(track.id) ? 'Remove from favorites' : 'Add to favorites'}">${favorites.has(track.id) ? '♥' : '♡'}</button><button data-del="${index}" title="Remove from library">✕</button></div></div>`;
+  }).join('') : `<div class="empty-state"><div class="empty-icon">♫</div><h3>${emptyTitle(query)}</h3><p>${emptyText(query)}</p><button class="primary-btn" id="emptyAddBtn">Choose music</button></div>`;
   document.querySelectorAll('[data-play]').forEach(button => button.onclick = () => playTrack(Number(button.dataset.play)));
   document.querySelectorAll('[data-queue]').forEach(button => button.onclick = () => { queue.push(Number(button.dataset.queue)); renderQueue(); });
   document.querySelectorAll('[data-playlist]').forEach(button => button.onclick = () => {
@@ -331,8 +347,13 @@ function render() {
     if (!playlists[name].includes(trackId)) playlists[name].push(trackId);
     savePlaylists();
   });
+  document.querySelectorAll('[data-fav]').forEach(button => button.onclick = () => toggleFavorite(tracks[Number(button.dataset.fav)]?.id));
+  document.querySelectorAll('[data-del]').forEach(button => button.onclick = () => removeTrack(Number(button.dataset.del)));
   const emptyAdd = $('emptyAddBtn');
-  if (emptyAdd) emptyAdd.onclick = () => $('filePicker').click();
+  if (emptyAdd) {
+    if (isNativeApp) emptyAdd.textContent = 'Find my music';
+    emptyAdd.onclick = () => (isNativeApp ? scanDeviceMusic() : $('filePicker').click());
+  }
   renderQueue();
 }
 
@@ -354,6 +375,7 @@ function updateNow() {
   if (!track) return;
   const url = getArtworkURL(track);
   $('addCoverBtn').hidden = false;
+  refreshFavButton();
   $('addCoverBtn').textContent = url ? 'Change cover art' : '＋ Add cover art';
   $('nowTitle').textContent = track.title;
   $('nowArtist').textContent = track.artist || 'Local file';
@@ -375,7 +397,7 @@ async function playTrack(index) {
     const oldDeck = activeDeck;
     const newDeck = 1 - activeDeck;
     audios[newDeck].pause();
-    audios[newDeck].src = URL.createObjectURL(track.blob);
+    await setDeckSource(newDeck, track);
     audios[newDeck].currentTime = 0;
     gains[newDeck].gain.cancelScheduledValues(audioCtx.currentTime);
     gains[newDeck].gain.setValueAtTime(1, audioCtx.currentTime);
@@ -385,8 +407,7 @@ async function playTrack(index) {
     audios[oldDeck].pause();
     activeDeck = newDeck;
     currentIndex = index;
-    if (!recent.includes(track.id)) recent.unshift(track.id);
-    recent = recent.slice(0, 40);
+    pushRecent(track.id);
     audios[newDeck].onloadedmetadata = async () => {
       if (Number.isFinite(audios[newDeck].duration)) {
         track.duration = audios[newDeck].duration;
@@ -465,7 +486,7 @@ async function beginCrossfade(seconds) {
   try {
     await initAudio();
     audios[newDeck].pause();
-    audios[newDeck].src = URL.createObjectURL(nextTrack.blob);
+    await setDeckSource(newDeck, nextTrack);
     audios[newDeck].currentTime = 0;
     gains[newDeck].gain.cancelScheduledValues(audioCtx.currentTime);
     gains[newDeck].gain.setValueAtTime(0, audioCtx.currentTime);
@@ -480,7 +501,7 @@ async function beginCrossfade(seconds) {
     gains[newDeck].gain.linearRampToValueAtTime(1, now + seconds);
     activeDeck = newDeck;
     currentIndex = nextIndex;
-    if (!recent.includes(nextTrack.id)) recent.unshift(nextTrack.id);
+    pushRecent(nextTrack.id);
     updateNow();
     render();
     $('playBtn').textContent = 'Ⅱ'; $('miniPlay').textContent = 'Ⅱ'; setMediaPlaybackState('playing');
@@ -530,7 +551,8 @@ audios.forEach((audio, index) => {
 });
 
 $('addMusicBtn').onclick = () => $('filePicker').click();
-$('browseBtn').onclick = () => $('folderPicker').click();
+$('browseBtn').onclick = () => (isNativeApp ? scanDeviceMusic() : $('folderPicker').click());
+if (isNativeApp) $('browseBtn').innerHTML = 'Find my music <span>↗</span>';
 $('filePicker').onchange = event => addFiles(event.target.files);
 $('folderPicker').onchange = event => addFiles(event.target.files, true);
 $('searchInput').oninput = render;
@@ -555,13 +577,17 @@ $('coverPicker').onchange = async event => {
 };
 $('clearQueueBtn').onclick = () => { queue = []; renderQueue(); };
 $('createPlaylistBtn').onclick = createPlaylist;
-$('themeBtn').onclick = () => document.body.classList.toggle('dark');
+$('themeBtn').onclick = () => {
+  const dark = document.body.classList.toggle('dark');
+  localStorage.setItem('m0xplaylitz-theme', dark ? 'dark' : 'light');
+};
+if (localStorage.getItem('m0xplaylitz-theme') === 'dark') document.body.classList.add('dark');
 $('openLibrary').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 document.querySelectorAll('.tab').forEach(button => button.onclick = () => {
   view = button.dataset.view;
   document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab === button));
   selectedPlaylist = null;
-  $('sectionTitle').textContent = view === 'recent' ? 'Recently played' : view === 'playlists' ? 'Playlists' : 'Your tracks';
+  $('sectionTitle').textContent = view === 'recent' ? 'Recently played' : view === 'favorites' ? 'Favorites' : view === 'playlists' ? 'Playlists' : 'Your tracks';
   render();
   $('createPlaylistBtn').hidden = view !== 'playlists';
   $('sectionTitle').onclick = null; $('sectionTitle').style.cursor = '';
@@ -594,6 +620,250 @@ function setSleepTimer(minutes) {
     sleepTimerId = null; sleepDeadline = 0;
   }, mins * 60000);
 }
+
+
+// ===== v1.6.1: locate the Music folder automatically (Android app) =====
+
+async function trackSrc(track) {
+  if (track.blob) return URL.createObjectURL(track.blob);
+  if (!track.uri || !cap) throw new Error('This song is no longer available. Try “Find my music” again.');
+  const response = await fetch(cap.convertFileSrc(track.uri));
+  if (!response.ok) throw new Error('This song could not be opened. It may have been moved or deleted.');
+  const data = await response.blob();
+  const blob = new Blob([data], { type: track.mime || data.type || 'audio/mpeg' });
+  if (!track.artwork && /\.mp3$/i.test(track.name || '')) {
+    extractId3Artwork(blob).then(cover => {
+      if (!cover) return;
+      track.artwork = cover;
+      dbPut(track).catch(() => {});
+      if (tracks[currentIndex] === track) updateNow();
+      render();
+    });
+  }
+  return URL.createObjectURL(blob);
+}
+async function setDeckSource(deck, track) {
+  const url = await trackSrc(track);
+  if (deckUrls[deck]) URL.revokeObjectURL(deckUrls[deck]);
+  deckUrls[deck] = url;
+  audios[deck].src = url;
+}
+
+async function addNativeTracks(list) {
+  const seen = new Set();
+  for (const item of list) {
+    if (!item || item.id == null || !item.uri) continue;
+    seen.add(item.id);
+    const name = item.name || `track-${item.id}`;
+    const existing = tracks.find(t => t.msId === item.id);
+    const fields = { uri: item.uri, mime: item.mime || '', name, title: item.title || titleFrom(name), artist: item.artist || 'Unknown artist', album: item.album || '', duration: item.duration || 0, size: item.size || 0 };
+    if (existing) { Object.assign(existing, fields); await dbPut(existing); }
+    else await dbPut({ id: makeId(), msId: item.id, lastModified: 0, blob: null, artwork: null, added: (item.added || 0) * 1000 || Date.now(), ...fields });
+  }
+  // Drop songs that came from an earlier scan but are gone from the device now.
+  const playingId = tracks[currentIndex]?.id;
+  for (let i = tracks.length - 1; i >= 0; i--) {
+    const t = tracks[i];
+    if (t.msId != null && !seen.has(t.msId) && t.id !== playingId) await removeTrackAt(i);
+  }
+  tracks = (await dbGetAll()).sort((a, b) => (a.added || 0) - (b.added || 0));
+  currentIndex = playingId ? tracks.findIndex(t => t.id === playingId) : -1;
+  queue = [];
+  $('sectionTitle').textContent = 'Your tracks';
+  render();
+}
+
+let scanning = false;
+async function scanDeviceMusic({ silent = false } = {}) {
+  const plugin = cap && cap.Plugins && cap.Plugins.MusicScanner;
+  if (!plugin) { if (!silent) alert('Automatic music search is only available in the Android app. Use “Add music” instead.'); return false; }
+  if (scanning) return false;
+  scanning = true;
+  const button = $('browseBtn');
+  const label = button.innerHTML;
+  if (!silent) button.textContent = 'Searching…';
+  try {
+    let result = await plugin.scan({ all: false });
+    let list = (result && result.tracks) || [];
+    if (!list.length && !silent && confirm('No songs were found in your Music folder. Search all audio on this device instead?')) {
+      result = await plugin.scan({ all: true });
+      list = (result && result.tracks) || [];
+    }
+    if (!list.length) {
+      if (!silent) alert('No music found. Copy songs into the Music folder on your phone, then tap Find my music again.');
+      return false;
+    }
+    await addNativeTracks(list);
+    localStorage.setItem('m0xplaylitz-autoscan', '1');
+    return true;
+  } catch (error) {
+    console.warn('Music scan failed:', error);
+    if (!silent) alert(`Couldn't read your music: ${(error && error.message) || error}`);
+    return false;
+  } finally {
+    scanning = false;
+    button.innerHTML = label;
+  }
+}
+
+// ===== v1.6: favorites, sorting, library removal, equalizer, shortcuts =====
+function pushRecent(id) {
+  recent = [id, ...recent.filter(x => x !== id)].slice(0, 40);
+  localStorage.setItem('m0xplaylitz-recent', JSON.stringify(recent));
+}
+function saveFavorites() { localStorage.setItem('m0xplaylitz-favorites', JSON.stringify([...favorites])); }
+function refreshFavButton() {
+  const track = tracks[currentIndex];
+  const button = $('nowFavBtn');
+  if (!track || !button) return;
+  const on = favorites.has(track.id);
+  button.hidden = false;
+  button.textContent = on ? '♥ Favorited' : '♡ Favorite';
+  button.classList.toggle('on', on);
+}
+function toggleFavorite(id) {
+  if (!id) return;
+  if (favorites.has(id)) favorites.delete(id); else favorites.add(id);
+  saveFavorites();
+  refreshFavButton();
+  render();
+}
+function sortTracks(list) {
+  const copy = [...list];
+  const text = (a, b, key) => String(a[key] || '').localeCompare(String(b[key] || ''), undefined, { sensitivity: 'base', numeric: true });
+  if (sortMode === 'newest') copy.sort((a, b) => (b.added || 0) - (a.added || 0));
+  else if (sortMode === 'title') copy.sort((a, b) => text(a, b, 'title'));
+  else if (sortMode === 'artist') copy.sort((a, b) => text(a, b, 'artist') || text(a, b, 'title'));
+  else if (sortMode === 'longest') copy.sort((a, b) => (b.duration || 0) - (a.duration || 0));
+  return copy;
+}
+function emptyTitle(query) {
+  if (!tracks.length) return 'Your music starts here';
+  if (!query && view === 'favorites') return 'No favorites yet';
+  if (!query && view === 'recent') return 'Nothing played yet';
+  return 'No matches found';
+}
+function emptyText(query) {
+  if (!tracks.length) return 'Add music files from your device.';
+  if (!query && view === 'favorites') return 'Tap the heart beside a track to save it here.';
+  if (!query && view === 'recent') return 'Songs you play will show up here.';
+  return 'Try another search.';
+}
+
+function resetNowPlaying() {
+  audios.forEach(audio => { audio.pause(); audio.removeAttribute('src'); audio.load(); });
+  clearTimeout(crossfadeTimer); crossfadeTimer = null; isFading = false;
+  $('nowTitle').textContent = 'Nothing playing';
+  $('nowArtist').textContent = 'Choose a song to begin';
+  $('miniTitle').textContent = 'Nothing playing';
+  $('miniArtist').textContent = 'Add music to start';
+  $('coverWrap').innerHTML = '<div class="cover-placeholder">♫</div>';
+  $('miniCover').textContent = '♫';
+  $('addCoverBtn').hidden = true;
+  $('nowFavBtn').hidden = true;
+  $('seekBar').value = 0;
+  ['currentTime', 'miniElapsed', 'duration', 'miniDuration'].forEach(id => { $(id).textContent = '0:00'; });
+  $('miniProgress').style.width = '0%';
+  $('playBtn').textContent = '▶'; $('miniPlay').textContent = '▶';
+  setMediaPlaybackState('none');
+}
+async function removeTrack(index) {
+  const track = tracks[index];
+  if (!track) return;
+  if (!confirm(`Remove “${track.title}” from your library? The original file on your device is not deleted.`)) return;
+  await removeTrackAt(index, true);
+}
+async function removeTrackAt(index, interactive = false) {
+  const track = tracks[index];
+  if (!track) return;
+  try { await dbDelete(track.id); } catch (error) { if (interactive) alert('Could not remove this track.'); console.warn(error); return; }
+  const wasCurrent = index === currentIndex;
+  tracks.splice(index, 1);
+  queue = queue.filter(i => i !== index).map(i => (i > index ? i - 1 : i));
+  if (wasCurrent) { currentIndex = -1; resetNowPlaying(); }
+  else if (currentIndex > index) currentIndex -= 1;
+  Object.keys(playlists).forEach(name => { playlists[name] = playlists[name].filter(id => id !== track.id); });
+  savePlaylists();
+  favorites.delete(track.id); saveFavorites();
+  recent = recent.filter(id => id !== track.id);
+  localStorage.setItem('m0xplaylitz-recent', JSON.stringify(recent));
+  render();
+}
+
+// Equalizer: bass shelf, mid peak, treble shelf shared by both crossfade decks.
+const EQ_BANDS = [
+  { type: 'lowshelf', freq: 120 },
+  { type: 'peaking', freq: 1000 },
+  { type: 'highshelf', freq: 6000 }
+];
+const EQ_PRESETS = { flat: [0, 0, 0], bass: [8, 0, -1], vocal: [-2, 4, 2], treble: [-1, 0, 7] };
+let eqNodes = [];
+let eqMaster = null;
+let eqValues = [0, 0, 0];
+try {
+  const saved = JSON.parse(localStorage.getItem('m0xplaylitz-eq'));
+  if (Array.isArray(saved) && saved.length === 3) eqValues = saved.map(v => Math.max(-10, Math.min(10, Math.round(Number(v)) || 0)));
+} catch { /* keep flat */ }
+function buildEq() {
+  eqNodes = EQ_BANDS.map(band => {
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = band.type;
+    filter.frequency.value = band.freq;
+    if (band.type === 'peaking') filter.Q.value = 0.9;
+    return filter;
+  });
+  eqMaster = audioCtx.createGain();
+  eqNodes.forEach((node, i) => node.connect(eqNodes[i + 1] || eqMaster));
+  eqMaster.connect(audioCtx.destination);
+  applyEq();
+  return eqNodes[0];
+}
+function applyEq() {
+  if (!eqNodes.length) return;
+  eqNodes.forEach((node, i) => { node.gain.value = eqValues[i]; });
+  // Pull the overall level down a little when boosting so the output doesn't clip.
+  eqMaster.gain.value = Math.pow(10, -(Math.max(0, ...eqValues) * 0.7) / 20);
+}
+function syncEqUI() {
+  ['eqBass', 'eqMid', 'eqTreble'].forEach((id, i) => {
+    $(id).value = eqValues[i];
+    $(`${id}Val`).textContent = `${eqValues[i] > 0 ? '+' : ''}${eqValues[i]} dB`;
+  });
+  const match = Object.keys(EQ_PRESETS).find(key => EQ_PRESETS[key].every((v, i) => v === eqValues[i]));
+  $('eqPreset').value = match || 'custom';
+}
+function saveEq() { localStorage.setItem('m0xplaylitz-eq', JSON.stringify(eqValues)); applyEq(); syncEqUI(); }
+['eqBass', 'eqMid', 'eqTreble'].forEach((id, i) => {
+  $(id).oninput = event => { eqValues[i] = Number(event.target.value); saveEq(); };
+});
+$('eqPreset').onchange = event => {
+  const preset = EQ_PRESETS[event.target.value];
+  if (preset) { eqValues = [...preset]; saveEq(); }
+};
+syncEqUI();
+
+$('sortSelect').value = sortMode;
+$('sortSelect').onchange = event => { sortMode = event.target.value; localStorage.setItem('m0xplaylitz-sort', sortMode); render(); };
+$('nowFavBtn').onclick = () => { const track = tracks[currentIndex]; if (track) toggleFavorite(track.id); };
+
+// Keyboard shortcuts: Space play/pause, ←/→ seek 5s, N next, P previous, F favorite.
+document.addEventListener('keydown', event => {
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  if (event.target.closest && event.target.closest('input, select, textarea, button, [contenteditable]')) return;
+  const audio = audios[activeDeck];
+  const key = event.key.toLowerCase();
+  if (event.code === 'Space') { event.preventDefault(); togglePlay(); }
+  else if (event.key === 'ArrowRight' && audio.duration) { audio.currentTime = Math.min(audio.duration, audio.currentTime + 5); scheduleFade(); }
+  else if (event.key === 'ArrowLeft' && audio.duration) { audio.currentTime = Math.max(0, audio.currentTime - 5); scheduleFade(); }
+  else if (key === 'n') next();
+  else if (key === 'p') previous();
+  else if (key === 'f') { const track = tracks[currentIndex]; if (track) toggleFavorite(track.id); }
+});
+// After a mouse/touch click, drop button focus so Space controls playback instead of re-clicking.
+document.addEventListener('click', event => {
+  const button = event.target.closest && event.target.closest('button');
+  if (button && event.detail > 0) button.blur();
+});
 
 setupMediaSession();
 $('crossfadeToggle').setAttribute('aria-pressed', String(crossfadeEnabled));
