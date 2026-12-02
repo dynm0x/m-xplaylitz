@@ -1,36 +1,30 @@
-# m0xplaylitz
+# m0xplaylitz — Liquid Glass v1.3
 
-A local-first music player with a bright Liquid Glass interface inspired by the supplied references.
+A local-first music player with a bright Liquid Glass interface.
 
-## Run it
-1. Extract the ZIP.
-2. Open `index.html` in a modern browser (Chrome recommended).
-3. Tap **Add music** to choose audio files, or **Browse library** to select a music folder.
-4. Your selected audio files are stored in this browser's IndexedDB library for later sessions on the same browser/device.
+## Publish with GitHub Pages
+1. Upload the contents of this folder to the root of your GitHub repository.
+2. In **Settings → Pages**, choose **Deploy from a branch**, branch `main`, folder `/(root)`.
+3. Open the GitHub Pages URL in Chrome.
 
-For best results, run it from a local web server or deploy the folder to GitHub Pages. Browsers may restrict some features when opening files directly with `file://`.
+## Use
+- Tap **Add music** to select audio files or **Browse library** to select a music folder.
+- Selected audio files and cover images are stored in this browser's IndexedDB library on this device.
+- Use the tabs to browse all music, recent tracks, and playlists.
+- Crossfade can be switched on with the green/grey button. Choose a fade duration from 1–12 seconds. For a real transition, add at least two playable tracks.
+- Crossfade uses the Web Audio API and works while the page is active; mobile browsers may restrict background playback when the tab is suspended.
 
-## Features
-- Local audio library (no streaming service)
-- Search, recently played, queue
-- Play/pause, previous/next, shuffle and repeat
-- Seek and volume controls
-- Custom crossfade duration (1–12 seconds), using Web Audio gain ramps
-- Responsive dark glass UI and light appearance toggle
+## Album artwork
+- Automatic embedded cover extraction supports MP3 files with ID3v2 APIC (v2.3/v2.4) or PIC (v2.2) artwork frames.
+- Existing MP3s without a saved cover are rescanned automatically when the app opens after this update.
+- If a file has no supported embedded artwork (including some M4A/other formats), play it and use **Add cover art** to select a JPG, PNG, or WebP image manually.
+- Album art appears in Now Playing, the mini-player, and library/queue thumbnails.
 
-## Notes
-- This is a web app/PWA-ready source project, not a signed Android APK.
-- Crossfade works while the page is open and the browser allows background audio. Mobile browsers may pause audio when the tab is suspended.
-- The initial version uses embedded browser metadata for title/duration and a generated visual cover when no artwork is available.
+## Version 1.3 fixes
+- Replaced the invisible-checkbox toggle with a real touch-friendly button switch.
+- The switch now updates its visual ON/OFF state and saved preference immediately.
+- Reworked crossfade scheduling and two-deck gain ramps.
+- Added missing track thumbnail rendering.
+- Improved MP3 embedded-art parsing and rescanning of existing library entries.
 
-
-### v1.1.1 hotfix
-- Fixed the custom crossfade toggle hit area on touch screens.
-- Improved the ON/OFF switch styling and focus feedback.
-
-
-### Album artwork
-The player reads embedded ID3 album art (APIC/PIC) from MP3 files automatically. If a file has no embedded cover, play it and use **Add cover art** under the track details to choose an image from your phone. Cover images are stored locally in the browser library.
-
-### Crossfade
-The crossfade setting is remembered on this device. Enable it in the Custom crossfade card and choose a fade duration. Crossfade requires at least two tracks with readable durations.
+This is a web app/PWA-ready source project, not a signed Android APK.
