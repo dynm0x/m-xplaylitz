@@ -4,9 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#e9edf2">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>m0xplaylitz — Your music, your world</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=1.3.0">
+  <link rel="stylesheet" href="styles.css?v=1.4.0">
 </head>
 <body>
   <div class="app-shell">
@@ -41,13 +43,13 @@
             <p class="subtle">Bring your favorite songs together and make every listen yours.</p>
             <div class="feature-actions">
               <button class="primary-btn" id="addMusicBtn">＋ Add music</button>
-              <button class="quiet-btn" id="browseBtn">Browse library <span>↗</span></button>
+              <button class="quiet-btn" id="browseBtn">Choose Music folder <span>↗</span></button>
             </div>
           </div>
           <div class="orb-art"><div class="orb"></div><div class="orb-ring"></div><span>PLAY<br>YOUR<br>WORLD</span></div>
         </section>
 
-        <div class="section-heading"><div><p class="eyebrow">MADE FOR YOUR MOOD</p><h2 id="sectionTitle">Your tracks</h2></div><span class="count" id="trackCount">0 TRACKS</span></div>
+        <div class="section-heading"><div><p class="eyebrow">MADE FOR YOUR MOOD</p><h2 id="sectionTitle">Your tracks</h2></div><div class="library-heading-actions"><button class="text-btn create-playlist-btn" id="createPlaylistBtn">＋ Playlist</button><span class="count" id="trackCount">0 TRACKS</span></div></div>
         <div class="track-list" id="trackList">
           <div class="empty-state"><div class="empty-icon">♫</div><h3>Your music starts here</h3><p>Add a folder or choose audio files from your device.</p><button class="primary-btn" id="emptyAddBtn">Choose music</button></div>
         </div>
@@ -91,9 +93,9 @@
   </div>
 
   <input id="filePicker" type="file" accept="audio/*" multiple hidden>
-  <input id="folderPicker" type="file" accept="audio/*" webkitdirectory multiple hidden>
+  <input id="folderPicker" type="file" accept="audio/*" webkitdirectory directory multiple hidden>
   <input id="coverPicker" type="file" accept="image/*" hidden>
   <audio id="audioA" preload="metadata"></audio><audio id="audioB" preload="metadata"></audio>
-  <script src="app.js?v=1.3.0"></script>
+  <script src="app.js?v=1.4.0"></script>
 </body>
 </html>

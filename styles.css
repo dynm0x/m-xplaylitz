@@ -15,3 +15,14 @@ body.dark{--ink:#f4f7f5;--muted:#9aa5a0;background:radial-gradient(ellipse at 75
 .switch-wrap:focus-visible{outline:3px solid #21bd70;outline-offset:4px;border-radius:22px}
 .track-thumb img{display:block;width:100%;height:100%;object-fit:cover}
 .track-thumb.tiny-thumb{width:30px;height:30px}
+
+/* v1.4 Liquid Glass refinements */
+:root{--artwork-opacity:.8}
+.cover-wrap img,.track-thumb img,.mini-cover img{opacity:var(--artwork-opacity);transition:opacity .35s ease,transform .5s ease}
+.cover-wrap:hover img{opacity:1;transform:scale(1.025)}
+.library-heading-actions{display:flex;align-items:center;gap:13px}
+.create-playlist-btn{border:1px solid rgba(255,255,255,.78);background:rgba(255,255,255,.38);padding:8px 12px;border-radius:20px;backdrop-filter:blur(16px)}
+.create-playlist-btn[hidden]{display:none}
+.playlist-row{grid-template-columns:38px minmax(0,1fr) auto auto auto auto}
+.playlist-tools{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;margin-bottom:6px;border-radius:14px;background:rgba(255,255,255,.34);border:1px solid rgba(255,255,255,.65)}
+@media(max-width:540px){.playlist-row{grid-template-columns:34px minmax(0,1fr) auto auto;gap:6px}.playlist-row [data-renamelist],.playlist-row [data-dellist]{font-size:10px;padding:5px}.library-heading-actions{gap:8px}}

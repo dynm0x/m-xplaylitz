@@ -1,30 +1,26 @@
-# m0xplaylitz — Liquid Glass v1.3
+# m0xplaylitz — Liquid Glass v1.4
 
-A local-first music player with a bright Liquid Glass interface.
+A local-first music player with a bright pearl Liquid Glass interface.
 
 ## Publish with GitHub Pages
 1. Upload the contents of this folder to the root of your GitHub repository.
 2. In **Settings → Pages**, choose **Deploy from a branch**, branch `main`, folder `/(root)`.
 3. Open the GitHub Pages URL in Chrome.
 
+## v1.4 updates
+- Album artwork is displayed at 80% opacity (a 20% fade), with a subtle hover reveal.
+- Playlist tools: create, add tracks, open, play all, rename, remove tracks, and delete playlists.
+- Android/Chrome lock-screen and notification media controls through the Media Session API: track title/artist/artwork, play/pause, previous/next, and seek actions where supported. Android/Chrome controls are rendered by the operating system; a web page cannot force the native notification itself to use a Liquid Glass visual style. The app interface and web player remain Liquid Glass.
+- Folder import is restricted to a selected folder named `Music`; choose **Choose Music folder** and select the device's `Music` folder. Individual file import remains available through **Add music**.
+- Light pearl theme colors are used for the installed web app.
+
 ## Use
-- Tap **Add music** to select audio files or **Browse library** to select a music folder.
-- Selected audio files and cover images are stored in this browser's IndexedDB library on this device.
-- Use the tabs to browse all music, recent tracks, and playlists.
-- Crossfade can be switched on with the green/grey button. Choose a fade duration from 1–12 seconds. For a real transition, add at least two playable tracks.
-- Crossfade uses the Web Audio API and works while the page is active; mobile browsers may restrict background playback when the tab is suspended.
+- Tap **Add music** to select individual audio files.
+- Tap **Choose Music folder** to import from the device folder named `Music` only.
+- Files and playlists are stored in this browser's IndexedDB/local storage on this device.
+- Crossfade remains available with a 1–12 second fade duration.
 
-## Album artwork
-- Automatic embedded cover extraction supports MP3 files with ID3v2 APIC (v2.3/v2.4) or PIC (v2.2) artwork frames.
-- Existing MP3s without a saved cover are rescanned automatically when the app opens after this update.
-- If a file has no supported embedded artwork (including some M4A/other formats), play it and use **Add cover art** to select a JPG, PNG, or WebP image manually.
-- Album art appears in Now Playing, the mini-player, and library/queue thumbnails.
-
-## Version 1.3 fixes
-- Replaced the invisible-checkbox toggle with a real touch-friendly button switch.
-- The switch now updates its visual ON/OFF state and saved preference immediately.
-- Reworked crossfade scheduling and two-deck gain ramps.
-- Added missing track thumbnail rendering.
-- Improved MP3 embedded-art parsing and rescanning of existing library entries.
-
-This is a web app/PWA-ready source project, not a signed Android APK.
+## Platform notes
+- Folder selection is limited by browser-provided directory picker support. The app can validate the selected directory name, but cannot silently browse the phone's storage.
+- Lock-screen controls depend on Android Chrome support and playback being started from the page. Android controls may use the system's own notification appearance rather than the app's CSS.
+- This is a PWA-ready web app source project, not a signed Android APK.
