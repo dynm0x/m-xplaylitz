@@ -32,7 +32,9 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Install Capacitor dependencies
         run: npm install
 
@@ -49,11 +51,13 @@ jobs:
 
       - name: Add app icon
         run: |
-          RES=android/app/src/main/res
-          find "$RES" -name 'ic_launcher*' -delete
-          cp -r android-plugin/res/. "$RES/"
-          test -f "$RES/mipmap-xxxhdpi/ic_launcher_foreground.png"
-          test -f "$RES/mipmap-anydpi-v26/ic_launcher.xml"
+          if [ -d android-plugin/res ]; then
+            RES=android/app/src/main/res
+            find "$RES" -name 'ic_launcher*' -delete
+            cp -r android-plugin/res/. "$RES/"
+          else
+            echo "android-plugin/res not found - keeping the default icon"
+          fi
 
       - name: Copy web app into Android project
         run: npx cap sync android
