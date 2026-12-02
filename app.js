@@ -530,17 +530,7 @@ audios.forEach((audio, index) => {
 });
 
 $('addMusicBtn').onclick = () => $('filePicker').click();
-$('browseBtn').onclick = () => {
-  // Android WebView does not support the webkitdirectory picker reliably.
-  // Open the native multi-file picker instead; users should select audio files from Music/.
-  const isNativeApp = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
-  if (isNativeApp) {
-    alert('Choose audio files from your device Music folder. Select multiple tracks, then tap Open.');
-    $('filePicker').click();
-  } else {
-    $('folderPicker').click();
-  }
-};
+$('browseBtn').onclick = () => $('folderPicker').click();
 $('filePicker').onchange = event => addFiles(event.target.files);
 $('folderPicker').onchange = event => addFiles(event.target.files, true);
 $('searchInput').oninput = render;
@@ -577,12 +567,45 @@ document.querySelectorAll('.tab').forEach(button => button.onclick = () => {
   $('sectionTitle').onclick = null; $('sectionTitle').style.cursor = '';
 });
 $('createPlaylistBtn').hidden = true;
+
+// v1.5 playback tools: speed and a cancellable sleep timer.
+let sleepTimerId = null;
+let sleepDeadline = 0;
+function applyPlaybackRate(rate) {
+  const value = Math.max(0.5, Math.min(2, Number(rate) || 1));
+  audios.forEach(audio => { audio.playbackRate = value; });
+  localStorage.setItem('m0xplaylitz-playback-rate', String(value));
+}
+function setSleepTimer(minutes) {
+  clearTimeout(sleepTimerId);
+  sleepTimerId = null;
+  sleepDeadline = 0;
+  const status = $('sleepStatus');
+  const mins = Number(minutes) || 0;
+  if (!mins) { status.textContent = 'Stops playback when time is up'; return; }
+  sleepDeadline = Date.now() + mins * 60000;
+  status.textContent = `Playback stops in ${mins} minutes`;
+  sleepTimerId = setTimeout(() => {
+    audios.forEach(audio => audio.pause());
+    setMediaPlaybackState('paused');
+    $('playBtn').textContent = '▶'; $('miniPlay').textContent = '▶';
+    status.textContent = 'Sleep timer finished · playback paused';
+    $('sleepSelect').value = '0';
+    sleepTimerId = null; sleepDeadline = 0;
+  }, mins * 60000);
+}
+
 setupMediaSession();
 $('crossfadeToggle').setAttribute('aria-pressed', String(crossfadeEnabled));
 $('crossfadeToggle').setAttribute('aria-checked', String(crossfadeEnabled));
 $('crossfadeToggle').classList.toggle('is-on', crossfadeEnabled);
 $('crossfadeToggle').title = crossfadeEnabled ? 'Crossfade is on' : 'Crossfade is off';
 $('fadeValue').textContent = `${$('fadeRange').value} seconds`;
+const savedRate = Number(localStorage.getItem('m0xplaylitz-playback-rate') || 1);
+$('speedSelect').value = String(savedRate);
+applyPlaybackRate(savedRate);
+$('speedSelect').onchange = event => applyPlaybackRate(event.target.value);
+$('sleepSelect').onchange = event => setSleepTimer(event.target.value);
 loadLibrary().catch(error => {
   console.error(error);
   $('trackList').innerHTML = '<p class="subtle">Your browser could not open local storage. Try opening this app in Chrome.</p>';

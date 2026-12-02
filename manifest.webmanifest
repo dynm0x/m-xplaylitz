@@ -1,1 +1,9 @@
-{"name":"m0xplaylitz","short_name":"m0xplaylitz","start_url":"./","display":"standalone","background_color":"#e9edf2","theme_color":"#e9edf2","description":"Your offline Liquid Glass music player"}
+{
+  "name": "m0xplaylitz",
+  "short_name": "m0xplaylitz",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#e9edf2",
+  "theme_color": "#e9edf2",
+  "description": "Offline music player with Liquid Glass design, playlists, crossfade, sleep timer and playback speed controls."
+}
