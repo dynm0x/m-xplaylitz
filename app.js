@@ -530,7 +530,17 @@ audios.forEach((audio, index) => {
 });
 
 $('addMusicBtn').onclick = () => $('filePicker').click();
-$('browseBtn').onclick = () => $('folderPicker').click();
+$('browseBtn').onclick = () => {
+  // Android WebView does not support the webkitdirectory picker reliably.
+  // Open the native multi-file picker instead; users should select audio files from Music/.
+  const isNativeApp = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+  if (isNativeApp) {
+    alert('Choose audio files from your device Music folder. Select multiple tracks, then tap Open.');
+    $('filePicker').click();
+  } else {
+    $('folderPicker').click();
+  }
+};
 $('filePicker').onchange = event => addFiles(event.target.files);
 $('folderPicker').onchange = event => addFiles(event.target.files, true);
 $('searchInput').oninput = render;
