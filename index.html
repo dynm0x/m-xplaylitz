@@ -8,12 +8,16 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>m0xplaylitz — Your music, your world</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=1.7.0">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css?v=1.8.0">
+  <link rel="stylesheet" href="v18.css?v=1.8.0">
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">m</span><span>m0x<span class="green">playlitz</span></span></div>
+      <div class="brand"><span class="brand-mark"><img src="icons/icon-192.png" alt="" width="38" height="38"></span><span>m0x<span class="green">playlitz</span></span></div>
       <div class="top-actions">
         <button class="icon-btn" id="themeBtn" title="Toggle appearance" aria-label="Toggle appearance">◐</button>
         <button class="avatar" title="Your library">M</button>
@@ -30,6 +34,7 @@
         <div class="toolbar">
           <div class="tabs" role="tablist">
             <button class="tab active" data-view="all">All music</button>
+            <button class="tab" data-view="favorites">Favorites</button>
             <button class="tab" data-view="recent">Recently played</button>
             <button class="tab" data-view="playlists">Playlists</button>
           </div>
@@ -49,17 +54,17 @@
           <div class="orb-art"><div class="orb"></div><div class="orb-ring"></div><span>PLAY<br>YOUR<br>WORLD</span></div>
         </section>
 
-        <div class="section-heading"><div><p class="eyebrow">MADE FOR YOUR MOOD</p><h2 id="sectionTitle">Your tracks</h2></div><div class="library-heading-actions"><button class="text-btn create-playlist-btn" id="createPlaylistBtn">＋ Playlist</button><span class="count" id="trackCount">0 TRACKS</span></div></div>
+        <div class="section-heading"><div><p class="eyebrow">MADE FOR YOUR MOOD</p><h2 id="sectionTitle">Your tracks</h2></div><div class="library-heading-actions"><select id="sortSelect" class="tool-select sort-select" aria-label="Sort tracks"><option value="library">Library order</option><option value="newest">Newest first</option><option value="title">Title A–Z</option><option value="artist">Artist A–Z</option><option value="longest">Longest first</option></select><button class="text-btn create-playlist-btn" id="createPlaylistBtn">＋ Playlist</button><span class="count" id="trackCount">0 TRACKS</span></div></div>
         <div class="track-list" id="trackList">
           <div class="empty-state"><div class="empty-icon">♫</div><h3>Your music starts here</h3><p>Add a folder or choose audio files from your device.</p><button class="primary-btn" id="emptyAddBtn">Choose music</button></div>
         </div>
       </section>
 
       <aside class="side-column">
-        <div class="side-heading"><p class="eyebrow">NOW PLAYING</p><button class="text-btn" id="expandPlayerBtn" type="button">Expand player ↗</button><span class="live-dot"></span></div>
+        <div class="side-heading"><p class="eyebrow">NOW PLAYING</p><span class="live-dot"></span></div>
         <div class="now-card glass">
           <div class="cover-wrap" id="coverWrap"><div class="cover-placeholder">♫</div></div>
-          <div class="now-meta"><p class="eyebrow">CURRENT TRACK</p><h2 id="nowTitle">Nothing playing</h2><p id="nowArtist">Choose a song to begin</p><button class="text-btn cover-edit" id="addCoverBtn" hidden>＋ Add cover art</button></div>
+          <div class="now-meta"><p class="eyebrow">CURRENT TRACK</p><h2 id="nowTitle">Nothing playing</h2><p id="nowArtist">Choose a song to begin</p><button class="text-btn cover-edit" id="addCoverBtn" hidden>＋ Add cover art</button><button class="text-btn cover-edit" id="nowFavBtn" hidden>♡ Favorite</button></div>
           <div class="progress-area">
             <input id="seekBar" type="range" min="0" max="1000" value="0" aria-label="Seek">
             <div class="time-row"><span id="currentTime">0:00</span><span id="duration">0:00</span></div>
@@ -86,6 +91,14 @@
           <select id="speedSelect" class="tool-select"><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1" selected>Normal · 1×</option><option value="1.1">1.1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select>
           <div class="sleep-row"><div><label class="tool-label" for="sleepSelect">Sleep timer</label><p class="subtle small" id="sleepStatus">Stops playback when time is up</p></div><select id="sleepSelect" class="tool-select sleep-select"><option value="0">Off</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option></select></div>
         </div>
+        <div class="eq-card glass">
+          <div class="crossfade-head"><div><p class="eyebrow">SHAPE YOUR SOUND</p><h3>Equalizer</h3></div><span class="tools-icon">☰</span></div>
+          <label class="tool-label" for="eqPreset">Preset</label>
+          <select id="eqPreset" class="tool-select"><option value="flat">Flat</option><option value="bass">Bass boost</option><option value="vocal">Vocal</option><option value="treble">Treble boost</option><option value="custom">Custom</option></select>
+          <div class="eq-band"><label for="eqBass">Bass</label><input id="eqBass" type="range" min="-10" max="10" step="1" value="0"><span id="eqBassVal">0 dB</span></div>
+          <div class="eq-band"><label for="eqMid">Mid</label><input id="eqMid" type="range" min="-10" max="10" step="1" value="0"><span id="eqMidVal">0 dB</span></div>
+          <div class="eq-band"><label for="eqTreble">Treble</label><input id="eqTreble" type="range" min="-10" max="10" step="1" value="0"><span id="eqTrebleVal">0 dB</span></div>
+        </div>
         <div class="queue-card glass"><div class="queue-head"><div><p class="eyebrow">UP NEXT</p><h3>Playing queue</h3></div><button class="text-btn" id="clearQueueBtn">Clear</button></div><div id="queueList" class="queue-list"><p class="subtle small">Your queue is empty.</p></div></div>
       </aside>
     </main>
@@ -101,24 +114,8 @@
   <input id="filePicker" type="file" accept="audio/*" multiple hidden>
   <input id="folderPicker" type="file" accept="audio/*" webkitdirectory directory multiple hidden>
   <input id="coverPicker" type="file" accept="image/*" hidden>
-  <input id="lyricsPicker" type="file" accept=".lrc,text/plain" hidden>
-  <section class="now-playing-overlay" id="nowPlayingOverlay" aria-hidden="true">
-    <div class="np-backdrop" id="npBackdrop"></div>
-    <div class="np-top"><button class="np-close" id="closePlayerBtn" aria-label="Close player">⌄</button><span>NOW PLAYING</span><button class="np-close" id="npLyricsBtn" title="Import synchronized lyrics">＋ LRC</button></div>
-    <div class="np-content">
-      <div class="np-art" id="npArt"><span>♫</span></div>
-      <div class="np-track"><h2 id="npTitle">Nothing playing</h2><p id="npArtist">Choose a song to begin</p></div>
-      <div class="np-lyrics" id="npLyrics"><p class="lyrics-empty">Import a .lrc file to see synchronized lyrics</p></div>
-      <div class="np-seek"><input id="npSeek" type="range" min="0" max="1000" value="0"><div><span id="npElapsed">0:00</span><span id="npTotal">0:00</span></div></div>
-      <div class="np-controls"><button id="npPrev" aria-label="Previous">|◀</button><button id="npPlay" class="np-play" aria-label="Play">▶</button><button id="npNext" aria-label="Next">▶|</button></div>
-      <div class="np-eq"><div class="np-eq-head"><strong>3-band equalizer</strong><span>LOCAL DSP</span></div>
-        <label>Bass <input id="eqBass" type="range" min="-12" max="12" value="0"><output id="eqBassVal">0 dB</output></label>
-        <label>Mid <input id="eqMid" type="range" min="-12" max="12" value="0"><output id="eqMidVal">0 dB</output></label>
-        <label>Treble <input id="eqTreble" type="range" min="-12" max="12" value="0"><output id="eqTrebleVal">0 dB</output></label>
-      </div>
-    </div>
-  </section>
   <audio id="audioA" preload="metadata"></audio><audio id="audioB" preload="metadata"></audio>
-  <script src="app.js?v=1.7.0"></script>
+  <script src="app.js?v=1.8.0"></script>
+  <script src="v18.js?v=1.8.0"></script>
 </body>
 </html>
