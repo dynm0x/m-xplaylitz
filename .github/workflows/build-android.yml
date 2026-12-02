@@ -1,11 +1,9 @@
-
 name: Build m0xplaylitz Android APK
 
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [ main ]
     paths:
       - 'www/**'
       - 'package.json'
@@ -18,7 +16,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -34,7 +31,8 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Install Capacitor dependencies
         run: npm install
@@ -54,6 +52,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: m0xplaylitz-v1.4-android-debug
+          name: m0xplaylitz-v1.5-android-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
