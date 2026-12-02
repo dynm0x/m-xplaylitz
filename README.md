@@ -22,3 +22,15 @@ For best results, run it from a local web server or deploy the folder to GitHub 
 - This is a web app/PWA-ready source project, not a signed Android APK.
 - Crossfade works while the page is open and the browser allows background audio. Mobile browsers may pause audio when the tab is suspended.
 - The initial version uses embedded browser metadata for title/duration and a generated visual cover when no artwork is available.
+
+
+### v1.1.1 hotfix
+- Fixed the custom crossfade toggle hit area on touch screens.
+- Improved the ON/OFF switch styling and focus feedback.
+
+
+### Album artwork
+The player reads embedded ID3 album art (APIC/PIC) from MP3 files automatically. If a file has no embedded cover, play it and use **Add cover art** under the track details to choose an image from your phone. Cover images are stored locally in the browser library.
+
+### Crossfade
+The crossfade setting is remembered on this device. Enable it in the Custom crossfade card and choose a fade duration. Crossfade requires at least two tracks with readable durations.

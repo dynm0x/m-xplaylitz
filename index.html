@@ -57,7 +57,7 @@
         <div class="side-heading"><p class="eyebrow">NOW PLAYING</p><span class="live-dot"></span></div>
         <div class="now-card glass">
           <div class="cover-wrap" id="coverWrap"><div class="cover-placeholder">♫</div></div>
-          <div class="now-meta"><p class="eyebrow">CURRENT TRACK</p><h2 id="nowTitle">Nothing playing</h2><p id="nowArtist">Choose a song to begin</p></div>
+          <div class="now-meta"><p class="eyebrow">CURRENT TRACK</p><h2 id="nowTitle">Nothing playing</h2><p id="nowArtist">Choose a song to begin</p><button class="text-btn cover-edit" id="addCoverBtn" hidden>＋ Add cover art</button></div>
           <div class="progress-area">
             <input id="seekBar" type="range" min="0" max="1000" value="0" aria-label="Seek">
             <div class="time-row"><span id="currentTime">0:00</span><span id="duration">0:00</span></div>
@@ -72,7 +72,7 @@
           <div class="volume-row"><span>VOL</span><input id="volumeBar" type="range" min="0" max="1" step=".01" value=".8"><span id="volumeValue">80%</span></div>
         </div>
         <div class="crossfade-card glass">
-          <div class="crossfade-head"><div><p class="eyebrow">SEAMLESS LISTENING</p><h3>Custom crossfade</h3></div><span class="switch-wrap"><input type="checkbox" id="crossfadeToggle"><i></i></span></div>
+          <div class="crossfade-head"><div><p class="eyebrow">SEAMLESS LISTENING</p><h3>Custom crossfade</h3></div><label class="switch-wrap" aria-label="Enable custom crossfade"><input type="checkbox" id="crossfadeToggle"><span class="switch-track"></span></label></div>
           <p class="subtle">Blend the end of one track into the next.</p>
           <div class="range-label"><span>Fade duration</span><strong id="fadeValue">4 seconds</strong></div>
           <input id="fadeRange" type="range" min="1" max="12" step="1" value="4">
@@ -92,6 +92,7 @@
 
   <input id="filePicker" type="file" accept="audio/*" multiple hidden>
   <input id="folderPicker" type="file" accept="audio/*" webkitdirectory multiple hidden>
+  <input id="coverPicker" type="file" accept="image/*" hidden>
   <audio id="audioA" preload="metadata"></audio><audio id="audioB" preload="metadata"></audio>
   <script src="app.js"></script>
 </body>
