@@ -1,65 +1,33 @@
-<p align="center"><img src="icons/icon-512.png" alt="m0xplaylitz icon" width="168"></p>
+# m0xplaylitz v1.7 — Liquid Glass Audio Update
 
-<h1 align="center">m0xplaylitz — Liquid Glass v1.6</h1>
+Offline-first Android music player source project. This package preserves the existing local library and dual-deck custom crossfade engine, and adds a full-screen Liquid Glass player, local synchronized LRC lyrics, and a 3-band Web Audio equalizer.
 
-Offline-first Liquid Glass music player: local library, playlists, custom crossfade, sleep timer and playback speed. Web app + Android APK.
+## v1.7 updates
+- Full-screen Now Playing view with blurred artwork backdrop, glass controls, seek bar and responsive layout.
+- Import timestamped `.lrc` lyrics from the device; lines follow the active playback position.
+- 3-band bass / mid / treble equalizer using Web Audio low-shelf, peaking and high-shelf filters. Settings persist locally.
+- Refined translucent glass surfaces, borders, reflections and floating mini-player styling.
+- Preserves local audio import, playlists, queue, custom 1–12 second crossfade, playback speed, sleep timer and Android media-session actions from v1.5.
 
-> Your music. Your device. Pure Liquid Glass.
+## Build the Android APK with GitHub Actions
+1. Extract this ZIP.
+2. Upload **the contents** of the `m0xplaylitz-v1.7` folder to the root of your GitHub repository (merge the `.github` folder when prompted).
+3. Commit and push to the `main` branch, or open **Actions → Build m0xplaylitz Android APK → Run workflow**.
+4. Wait for the workflow to finish successfully.
+5. Open the run, download `m0xplaylitz-v1.7-android-debug`, extract it, and install `app-debug.apk` on your Android phone. Allow installation from your browser/file manager if Android asks.
 
-m0xplaylitz plays the music you already own, wrapped in a translucent pearl interface that looks right on phone and desktop. No streaming account, no ads, no internet required.
+The workflow creates the Capacitor Android wrapper in CI and builds a debug APK. It is not a Play Store-signed release.
 
-## What's new in v1.6.2
-- **New app icon:** the red circle is now a red vinyl disc with grooves, a cream label and a spindle hole, with a new bold font for the m0x wordmark. Included as an SVG, PNGs, a maskable PWA icon, favicons and Android launcher icons (adaptive, round and legacy). The Android build installs them automatically.
+## GitHub Pages (optional)
+The root `index.html`, `app.js`, `styles.css`, and `manifest.webmanifest` are also the web/PWA version. In repository Settings → Pages, choose Deploy from a branch, `main`, `/(root)`.
 
-## What's new in v1.6.1
-- **Finds your music automatically (Android app):** tap **Find my music** and the app asks for permission once, then locates the Music folder on your phone and adds every song. It checks again on each launch, so new songs appear and deleted ones disappear. If the Music folder is empty it offers to search all audio on the device.
-- **Any folder works on the web version:** "Choose music folder" no longer requires the folder to be named Music.
-- Songs found this way are played straight from your phone's storage, so they aren't copied into the app. Album art for them loads the first time a song is played.
+## Using lyrics and EQ
+- Start a song, open **Expand player**, then tap **+ LRC** to select a matching `.lrc` file. Lyrics are synchronized by their timestamps while the song plays.
+- Adjust Bass, Mid and Treble in the expanded player. The equalizer uses browser/WebView Web Audio processing and saves the chosen gains on the device.
 
-## What's new in v1.6
-- **Equalizer:** bass, mid and treble sliders (±10 dB) with Flat, Bass boost, Vocal and Treble boost presets. Settings are remembered.
-- **Favorites:** tap the heart beside any track (or on the Now Playing card) and find them in the new Favorites tab.
-- **Sorting:** Library order, Newest first, Title A–Z, Artist A–Z or Longest first. Sorting changes the list display only; Next/Previous still follow library order.
-- **Remove from library:** the ✕ button removes a track from the app (the original file on your device is untouched) and cleans it out of playlists, favorites and the queue.
-- **Remembered state:** Recently played is now saved between sessions and ordered by most recent; the light/dark choice is saved too.
-- **Keyboard shortcuts:** Space play/pause, ←/→ seek 5 s, N next, P previous, F favorite.
-
-## Features
-- **Offline-first:** tracks and playlists stay on your device.
-- **Liquid Glass UI:** pearl, translucent design with light and dark modes.
-- **Library tools:** search, sorting, favorites, playlists, queue, recently played and album artwork (with custom cover art).
-- **Custom crossfade:** adjustable 1–12 second transitions via Web Audio.
-- **Equalizer and playback speed:** 3-band EQ with presets, and 0.75×–2× speed, both remembered between sessions.
-- **Sleep timer:** 15, 30, 45, 60 or 90 minutes.
-- **Lock-screen controls:** Android/Chrome media-session metadata and actions.
-- **Flexible import:** automatic Music-folder search in the Android app, or pick a folder / individual files in the browser (MP3, M4A/AAC, WAV, OGG/Opus, FLAC).
-
-## Run it
-Open `index.html` in a modern browser, or serve the folder:
-
-```bash
-npx serve .
-```
-
-## Publish on GitHub Pages
-The root `index.html`, `app.js`, `styles.css` and `manifest.webmanifest` are the Pages copy.
-Settings → Pages → Deploy from a branch → `main` → `/(root)`.
-
-## Build the Android APK on GitHub
-The `www/` folder is the Android web bundle (keep it in sync with the root files).
-1. Push everything to the `main` branch.
-2. Open **Actions → Build m0xplaylitz Android APK → Run workflow**.
-3. Download the `m0xplaylitz-v1.6-android-debug` artifact and unzip it to get `app-debug.apk`.
-
-The workflow generates the Android wrapper with Capacitor during CI, installs the app icon from `android-plugin/res/` and adds the music scanner from `android-plugin/` (plus the audio permission). The output is a **debug APK**, not a signed Play Store release.
-
-## Notes
-- In a browser, imported audio is stored in the browser's storage, and a web page can't scan storage without a file or folder picker. In the Android APK, the native `android-plugin/` scanner reads your music through Android's media library (permission: *Music and audio*).
-- Format support depends on the device's WebView/browser; codec playback varies.
-- Lock-screen appearance is controlled by Android, not the app's CSS.
-
-## Tech
-Vanilla JS, Web Audio API (crossfade + EQ), IndexedDB, Capacitor 6.
-
-## License
-MIT
+## Important compatibility notes
+- Music stays local to this app/browser storage. Import audio with the file picker or choose the device's Music folder; Android does not allow a web app to silently scan all storage.
+- Playback formats depend on Android WebView codec support. Accepted extensions are not a guarantee that every device can decode every codec.
+- This release does **not** claim bit-perfect ALAC 24-bit/192 kHz, licensed Dolby Atmos rendering, or studio-grade vocal isolation. Those require dedicated native decoders, supported output hardware and/or licensed DSP. No fake toggles are included for those features.
+- Lyrics are loaded from a user-selected local `.lrc` file; automatic online lyric fetching is not included.
+- Android lock-screen and notification appearance is controlled by the operating system, not the app's CSS.
