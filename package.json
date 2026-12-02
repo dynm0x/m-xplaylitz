@@ -1,6 +1,6 @@
 {
   "name": "m0xplaylitz-android",
-  "version": "1.5.0",
+  "version": "1.6.2",
   "private": true,
   "description": "m0xplaylitz Liquid Glass Android app wrapper",
   "scripts": {
