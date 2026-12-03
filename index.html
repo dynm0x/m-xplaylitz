@@ -11,14 +11,18 @@
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=1.9.0">
-  <link rel="stylesheet" href="v18.css?v=1.9.0">
-  <link rel="stylesheet" href="v19.css?v=1.9.0">
+  <link rel="stylesheet" href="styles.css?v=2.0.0">
+  <link rel="stylesheet" href="v18.css?v=2.0.0">
+  <link rel="stylesheet" href="v19.css?v=2.0.0">
+  <link rel="stylesheet" href="v20.css?v=2.0.0">
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <div class="brand"><span class="brand-mark"><img src="icons/icon-192.png" alt="" width="38" height="38"></span><span>m0x<span class="green">playlitz</span></span></div>
+      <div class="brand logo-wrap">
+        <div class="vinyl" aria-hidden="true"><div class="vinyl-center"></div><div class="vinyl-hole"></div></div>
+        <span class="logo-text"><span class="m0x">m0x</span><span class="playlitz">playlitz</span></span>
+      </div>
       <div class="top-actions">
         <button class="icon-btn" id="themeBtn" title="Toggle appearance" aria-label="Toggle appearance">◐</button>
         <button class="avatar" title="Your library">M</button>
@@ -116,8 +120,9 @@
   <input id="folderPicker" type="file" accept="audio/*" webkitdirectory directory multiple hidden>
   <input id="coverPicker" type="file" accept="image/*" hidden>
   <audio id="audioA" preload="metadata"></audio><audio id="audioB" preload="metadata"></audio>
-  <script src="app.js?v=1.9.0"></script>
-  <script src="v18.js?v=1.9.0"></script>
-  <script src="v19.js?v=1.9.0"></script>
+  <script src="app.js?v=2.0.0"></script>
+  <script src="v18.js?v=2.0.0"></script>
+  <script src="v19.js?v=2.0.0"></script>
+  <script src="v20.js?v=2.0.0"></script>
 </body>
 </html>

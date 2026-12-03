@@ -1,12 +1,20 @@
 <p align="center"><img src="icons/icon-512.png" alt="m0xplaylitz icon" width="168"></p>
 
-<h1 align="center">m0xplaylitz — Liquid Glass v1.8</h1>
+<h1 align="center">m0xplaylitz — Liquid Glass v2.0</h1>
 
 Offline-first Liquid Glass music player: local library, playlists, custom crossfade, sleep timer and playback speed. Web app + Android APK.
 
 > Your music. Your device. Pure Liquid Glass.
 
 m0xplaylitz plays the music you already own, wrapped in a translucent pearl interface that looks right on phone and desktop. No streaming account, no ads, no internet required.
+
+## What's new in v2.0
+- **New logo:** a transparent, slowly spinning vinyl with a red label, and a glass wordmark (white/dark `m0x` + red `playlitz`).
+- **Clean song names:** `SpotiDown.App - Artist - Title.mp3` becomes *Title* by *Artist*. Real tags are read from MP3 files; otherwise the filename is split on ` - `. Add your own overrides in the `FIXES` list at the top of `v20.js`.
+- **Player text:** big title, small artist, never "Local file" (shows "Unknown artist" if nothing is known).
+- **Album art:** soft blurred glow behind the cover and a dark placeholder when there is no art.
+- **Scan sheet:** shows the last scan (songs, folder, time).
+- **Fix:** `package.json` was empty in v1.9; it now declares Capacitor so the Android workflows build.
 
 ## What's new in v1.9
 - **Home screen** like the reference design: pill filter tabs, quick-pick tiles, a daily mix recommendation and a "Picked for you" row.
@@ -63,7 +71,7 @@ Settings → Pages → Source: **GitHub Actions**. The *Deploy GitHub Pages* wor
 The `www/` folder is the Android web bundle. After editing root files run `./scripts/sync-www.sh` (CI also does this on release).
 1. Push everything to the `main` branch.
 2. Open **Actions → Build m0xplaylitz Android APK → Run workflow**.
-3. Download the `m0xplaylitz-v1.9-android-debug` artifact and unzip it to get `app-debug.apk`.
+3. Download the `m0xplaylitz-v2.0-android-debug` artifact and unzip it to get `app-debug.apk`.
 
 The workflow generates the Android wrapper with Capacitor during CI, installs the app icon from `android-plugin/res/` and adds the music scanner from `android-plugin/` (plus the audio permission). The output is a **debug APK**, not a signed Play Store release.
 
@@ -80,7 +88,7 @@ MIT
 
 ## Releasing
 ```bash
-git tag v1.9.0 && git push --tags   # builds the APK and attaches it to a GitHub Release
+git tag v2.0.0 && git push --tags   # builds the APK and attaches it to a GitHub Release
 ```
 
 ## Not included

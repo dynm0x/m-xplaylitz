@@ -93,7 +93,7 @@ function updateMediaSession(track = tracks[currentIndex]) {
     const artwork = getArtworkURL(track);
     const metadata = {
       title: track.title || titleFrom(track.name || 'Unknown track'),
-      artist: track.artist || 'Local file',
+      artist: track.artist || 'Unknown artist',
       album: track.album || 'm0xplaylitz library'
     };
     if (artwork && 'MediaMetadata' in window) {
@@ -270,7 +270,7 @@ async function addFiles(fileList, fromMusicFolder = false) {
       existing.lastModified = file.lastModified || existing.lastModified;
       await dbPut(existing);
     } else {
-      await dbPut({ id: makeId(), name: file.name, title: titleFrom(file.name), artist: 'Local file', size: file.size, lastModified: file.lastModified || 0, blob: file, artwork: cover, added: Date.now() });
+      await dbPut({ id: makeId(), name: file.name, title: titleFrom(file.name), artist: 'Unknown artist', size: file.size, lastModified: file.lastModified || 0, blob: file, artwork: cover, added: Date.now() });
     }
   }
   tracks = (await dbGetAll()).sort((a, b) => (a.added || 0) - (b.added || 0));
@@ -314,7 +314,7 @@ function render() {
       $('trackCount').textContent = `${list.length} TRACKS`;
       $('trackList').innerHTML = `<div class="playlist-tools"><button class="text-btn" id="backLists">← All playlists</button><button class="text-btn" id="playSelectedPlaylist">▶ Play all</button></div>` + list.map(t => {
         const index = tracks.findIndex(x => x.id === t.id);
-        return `<div class="track-row">${thumb(t)}<div class="track-info"><strong>${esc(t.title)}</strong><span>${esc(t.artist || 'Local file')}</span></div><button data-play="${index}">▶</button><button data-removepl="${index}">−</button></div>`;
+        return `<div class="track-row">${thumb(t)}<div class="track-info"><strong>${esc(t.title)}</strong><span>${esc(t.artist || 'Unknown artist')}</span></div><button data-play="${index}">▶</button><button data-removepl="${index}">−</button></div>`;
       }).join('');
     }
     document.querySelectorAll('[data-openlist]').forEach(button => button.onclick = () => { selectedPlaylist = button.dataset.openlist; render(); });
@@ -335,7 +335,7 @@ function render() {
   $('trackCount').textContent = `${list.length} TRACK${list.length === 1 ? '' : 'S'}`;
   $('trackList').innerHTML = list.length ? list.map(track => {
     const index = tracks.findIndex(item => item.id === track.id);
-    return `<div class="track-row ${index === currentIndex ? 'playing' : ''}">${thumb(track)}<div class="track-info"><strong>${esc(track.title)}</strong><span>${esc(track.artist || 'Local file')}</span></div><span class="track-duration">${track.duration ? fmt(track.duration) : '—:—'}</span><div class="row-actions"><button data-play="${index}" title="Play">▶</button><button data-queue="${index}" title="Add to queue">＋</button><button data-playlist="${index}" title="Add to playlist">▤</button><button data-fav="${index}" class="fav ${favorites.has(track.id) ? 'on' : ''}" title="${favorites.has(track.id) ? 'Remove from favorites' : 'Add to favorites'}">${favorites.has(track.id) ? '♥' : '♡'}</button><button data-del="${index}" title="Remove from library">✕</button></div></div>`;
+    return `<div class="track-row ${index === currentIndex ? 'playing' : ''}">${thumb(track)}<div class="track-info"><strong>${esc(track.title)}</strong><span>${esc(track.artist || 'Unknown artist')}</span></div><span class="track-duration">${track.duration ? fmt(track.duration) : '—:—'}</span><div class="row-actions"><button data-play="${index}" title="Play">▶</button><button data-queue="${index}" title="Add to queue">＋</button><button data-playlist="${index}" title="Add to playlist">▤</button><button data-fav="${index}" class="fav ${favorites.has(track.id) ? 'on' : ''}" title="${favorites.has(track.id) ? 'Remove from favorites' : 'Add to favorites'}">${favorites.has(track.id) ? '♥' : '♡'}</button><button data-del="${index}" title="Remove from library">✕</button></div></div>`;
   }).join('') : `<div class="empty-state"><div class="empty-icon">♫</div><h3>${emptyTitle(query)}</h3><p>${emptyText(query)}</p><button class="primary-btn" id="emptyAddBtn">Choose music</button></div>`;
   document.querySelectorAll('[data-play]').forEach(button => button.onclick = () => playTrack(Number(button.dataset.play)));
   document.querySelectorAll('[data-queue]').forEach(button => button.onclick = () => { queue.push(Number(button.dataset.queue)); renderQueue(); });
@@ -378,9 +378,9 @@ function updateNow() {
   refreshFavButton();
   $('addCoverBtn').textContent = url ? 'Change cover art' : '＋ Add cover art';
   $('nowTitle').textContent = track.title;
-  $('nowArtist').textContent = track.artist || 'Local file';
+  $('nowArtist').textContent = track.artist || 'Unknown artist';
   $('miniTitle').textContent = track.title;
-  $('miniArtist').textContent = track.artist || 'Local file';
+  $('miniArtist').textContent = track.artist || 'Unknown artist';
   $('coverWrap').innerHTML = url ? `<img src="${url}" alt="${esc(track.title)} album artwork">` : '<div class="cover-placeholder">♫</div>';
   $('miniCover').innerHTML = url ? `<img src="${url}" alt="Album artwork">` : '♫';
   updateMediaSession(track);
@@ -521,7 +521,7 @@ async function beginCrossfade(seconds) {
 function renderQueue() {
   $('queueList').innerHTML = queue.length ? queue.slice(0, 10).map(index => {
     const track = tracks[index];
-    return track ? `<div class="queue-item">${thumb(track, true)}<div class="track-info"><strong>${esc(track.title)}</strong><span>${esc(track.artist || 'Local file')}</span></div></div>` : '';
+    return track ? `<div class="queue-item">${thumb(track, true)}<div class="track-info"><strong>${esc(track.title)}</strong><span>${esc(track.artist || 'Unknown artist')}</span></div></div>` : '';
   }).join('') : '<p class="subtle small">Your queue is empty.</p>';
 }
 

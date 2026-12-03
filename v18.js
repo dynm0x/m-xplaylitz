@@ -73,7 +73,7 @@ function fillNP() {
   const t = cur(); if (!t) return;
   const u = getArtworkURL(t);
   $$('npArt').innerHTML = u ? `<img src="${u}" alt="">` : '♫';
-  $$('npTitle').textContent = t.title; $$('npArtist').textContent = t.artist || 'Local file';
+  $$('npTitle').textContent = t.title; $$('npArtist').textContent = t.artist || 'Unknown artist';
   $$('npFav').textContent = favorites.has(t.id) ? '♥' : '♡';
   renderPanel();
 }
@@ -129,7 +129,7 @@ function pickLrc() {
 async function fetchLrc() {
   const t = cur(); if (!t) return;
   try {
-    const q = new URLSearchParams({ track_name: t.title, artist_name: t.artist && t.artist !== 'Local file' ? t.artist : '' });
+    const q = new URLSearchParams({ track_name: t.title, artist_name: t.artist && !/^(unknown artist|local file)$/i.test(t.artist) ? t.artist : '' });
     const r = await fetch('https://lrclib.net/api/get?' + q); if (!r.ok) throw 0;
     const j = await r.json(); if (!j.syncedLyrics) throw 0;
     LS.setItem(P + 'lrc-' + t.id, j.syncedLyrics); loadLyrics();
