@@ -1,7 +1,7 @@
 
 name: Build m0xplaylitz v1.9 Android APK
 
-on:
+'on':
   workflow_dispatch:
 
   push:
@@ -33,9 +33,10 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Set up Gradle caching
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
       - name: Check project files
@@ -43,7 +44,6 @@ jobs:
           test -s package.json
           test -s capacitor.config.json
           test -f www/index.html
-          echo "Project files verified."
 
       - name: Install Capacitor dependencies
         run: npm install
@@ -52,8 +52,6 @@ jobs:
         run: |
           if [ ! -d android ]; then
             npx cap add android
-          else
-            echo "Android project already exists."
           fi
 
       - name: Sync Capacitor
@@ -63,37 +61,27 @@ jobs:
         run: |
           RES=android/app/src/main/res
           mkdir -p "$RES"
-
           if [ -d android-plugin/res ]; then
             cp -r android-plugin/res/. "$RES/"
-            echo "Custom icons copied."
           else
-            echo "No custom icons found. Keeping default icons."
+            echo "Using default Android icons."
           fi
 
-      - name: Build debug APK with retries
+      - name: Build debug APK
         run: |
           cd android
           chmod +x gradlew
-
           for attempt in 1 2 3; do
-            echo "Gradle build attempt $attempt"
-
             if ./gradlew assembleDebug --no-daemon; then
-              echo "Build successful."
               exit 0
             fi
-
             if [ "$attempt" -lt 3 ]; then
-              echo "Build failed. Waiting 30 seconds..."
               sleep 30
             fi
           done
-
-          echo "Build failed after 3 attempts."
           exit 1
 
-      - name: Rename APK
+      - name: Prepare APK
         run: |
           mkdir -p release
           cp android/app/build/outputs/apk/debug/app-debug.apk \
