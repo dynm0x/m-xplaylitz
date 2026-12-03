@@ -54,6 +54,7 @@ public class MusicScannerPlugin extends Plugin {
 
     private void doScan(PluginCall call) {
         boolean all = Boolean.TRUE.equals(call.getBoolean("all", false));
+        String folder = call.getString("folder", "");
         Uri collection = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
         String[] projection = {
             MediaStore.Audio.Media._ID,
@@ -71,6 +72,12 @@ public class MusicScannerPlugin extends Plugin {
         String[] args = null;
         if (all) {
             selection = MediaStore.Audio.Media.IS_MUSIC + " != 0";
+        } else if (folder != null && !folder.isEmpty() && Build.VERSION.SDK_INT >= 29) {
+            selection = MediaStore.Audio.Media.RELATIVE_PATH + " LIKE ?";
+            args = new String[] { folder + "/%" };
+        } else if (folder != null && !folder.isEmpty()) {
+            selection = MediaStore.Audio.Media.DATA + " LIKE ?";
+            args = new String[] { "%/" + folder + "/%" };
         } else if (Build.VERSION.SDK_INT >= 29) {
             selection = MediaStore.Audio.Media.RELATIVE_PATH + " LIKE ?";
             args = new String[] { "Music/%" };
