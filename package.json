@@ -1,11 +1,10 @@
 {
-  "name": "m0xplaylitz",
-  "version": "1.9.0",
+  "name": "m0xplaylitz-android",
+  "version": "2.0.0",
   "private": true,
-  "description": "Liquid Glass Offline Music Player",
+  "description": "m0xplaylitz Liquid Glass Offline Music Player",
   "scripts": {
-    "android:add": "cap add android",
-    "android:sync": "cap sync android"
+    "build": "mkdir -p dist && cp -R www/. dist/"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",

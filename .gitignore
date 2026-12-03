@@ -1,4 +1,5 @@
 node_modules/
-android/
 dist/
-.DS_Store
+android/.gradle/
+android/build/
+android/app/build/
