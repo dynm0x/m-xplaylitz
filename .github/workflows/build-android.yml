@@ -1,118 +1,37 @@
-
-name: Build m0xplaylitz v1.9 Android APK
-
-'on':
+name: Build m0xplaylitz Android v2.0
+on:
   workflow_dispatch:
   push:
-    branches:
-      - main
-    tags:
-      - 'v*'
-
-permissions:
-  contents: write
-
+    branches: [main]
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 20
-
-      
-      - name: Set up Java 21
-        uses: actions/setup-java@v4
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
-
-
-      
-      - name: Locate Android SDK tools
-        run: |
-          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-          echo "Android SDK: $SDK"
-
-          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
-          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
-
-          if [ -x "$SDK/cmdline-tools/latest/bin/sdkmanager" ]; then
-            "$SDK/cmdline-tools/latest/bin/sdkmanager" --list_installed
-          else
-            echo "Checking available command-line tools..."
-            find "$SDK/cmdline-tools" -name sdkmanager -type f 2>/dev/null || true
-          fi
-
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Check project files
-        run: |
-          test -s package.json
-          test -s capacitor.config.json
-          test -f www/index.html
-
+          java-version: '17'
       - name: Install dependencies
         run: npm install
-
+      - name: Build web assets
+        run: npm run build
       - name: Generate Android project
-        run: |
-          if [ ! -d android ]; then
-            npx cap add android
-          fi
-
+        run: npx cap add android
       - name: Sync Capacitor
         run: npx cap sync android
-
-      - name: Add app icon
-        run: |
-          RES=android/app/src/main/res
-          mkdir -p "$RES"
-          if [ -d android-plugin/res ]; then
-            cp -r android-plugin/res/. "$RES/"
-          else
-            echo "Using default Android icons."
-          fi
-
       - name: Build debug APK
+        working-directory: android
         run: |
-          cd android
           chmod +x gradlew
-          for attempt in 1 2 3; do
-            if ./gradlew assembleDebug --no-daemon; then
-              exit 0
-            fi
-            if [ "$attempt" -lt 3 ]; then
-              sleep 30
-            fi
-          done
-          exit 1
-
-      - name: Prepare APK
-        run: |
-          mkdir -p release
-          cp android/app/build/outputs/apk/debug/app-debug.apk \
-            release/m0xplaylitz-${GITHUB_REF_NAME}.apk
-
-      - name: Upload APK artifact
+          ./gradlew assembleDebug
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: m0xplaylitz-android-apk
-          path: release/*.apk
+          name: m0xplaylitz-android-v2.0-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 14
-
-      - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          name: m0xplaylitz ${{ github.ref_name }}
-          generate_release_notes: true
-          files: release/*.apk
