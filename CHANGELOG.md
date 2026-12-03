@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.0
+- Home screen, floating glass nav, daily mix
+- Music-folder scanning with saved folders and rescan; Android folder-path scan
+- Docs site, F-Droid/Fastlane metadata, AGENTS.md
+
 ## 1.8.0
 - Liquid Glass 2.0 UI, skins, art-driven accent, blur control
 - Full-screen Now Playing with synced lyrics (LRC / LRCLIB), queue reorder

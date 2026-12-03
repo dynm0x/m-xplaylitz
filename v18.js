@@ -152,7 +152,7 @@ drawViz();
 
 /* ---------- Settings sheet: skins, blur, stats, Vault ---------- */
 const sheet = document.createElement('div'); sheet.className = 'sheet';
-sheet.innerHTML = `<div class="sheet-card glass"><h3>Settings · v1.8</h3><p class="subtle small">Liquid Glass options, listening stats and Vault backups.</p>
+sheet.innerHTML = `<div class="sheet-card glass"><h3>Settings · v1.9</h3><p class="subtle small">Liquid Glass options, listening stats and Vault backups.</p>
 <label class="tool-label">Skin</label><select id="skinSel" class="tool-select"><option value="pearl">Pearl (art colour)</option><option value="aurora">Aurora</option><option value="rose">Rose</option><option value="graphite">Graphite</option><option value="sunset">Sunset</option></select>
 <label class="tool-label">Glass blur</label><input id="blurRange" type="range" min="6" max="48" style="width:100%">
 <label class="tool-label">Your stats</label><div id="statBox"></div>
@@ -172,7 +172,7 @@ $$('skinSel').onchange = e => { LS.setItem(P + 'skin', e.target.value); applySki
 $$('blurRange').oninput = e => { LS.setItem(P + 'blur', e.target.value); applySkin(); };
 $$('vaultOut').onclick = () => {
   const data = {}; for (let i = 0; i < LS.length; i++) { const k = LS.key(i); if (k.startsWith(P)) data[k] = LS.getItem(k); }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'm0xplaylitz', version: '1.8', data }, null, 1)], { type: 'application/json' }));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'm0xplaylitz', version: '1.9', data }, null, 1)], { type: 'application/json' }));
   a.download = 'm0xplaylitz-vault.json'; a.click();
 };
 $$('vaultIn').onclick = () => {

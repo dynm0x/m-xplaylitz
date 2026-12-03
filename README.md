@@ -8,6 +8,12 @@ Offline-first Liquid Glass music player: local library, playlists, custom crossf
 
 m0xplaylitz plays the music you already own, wrapped in a translucent pearl interface that looks right on phone and desktop. No streaming account, no ads, no internet required.
 
+## What's new in v1.9
+- **Home screen** like the reference design: pill filter tabs, quick-pick tiles, a daily mix recommendation and a "Picked for you" row.
+- **Floating glass navigation** (Home, Playlists, Add, Search) above the mini-player on phones.
+- **Music-folder scanning:** ＋ → *Scan a music folder* finds every song in sub-folders, remembers the folder and rescans in one tap (Chrome/Edge/Android Chrome). Android app: scan a folder by path, e.g. `Music/Rock`.
+- Repo now has `docs/` (MkDocs, published with Pages), F-Droid and Fastlane metadata, and `AGENTS.md`.
+
 ## What's new in v1.8
 - **Liquid Glass 2.0:** frosted, specular glass panels, a blurred album-art backdrop and an accent colour pulled from the cover. Pick a skin (Pearl, Aurora, Rose, Graphite, Sunset) and set the blur strength in **⚙ Settings**.
 - **Full Now Playing screen:** tap the mini-player for a full-screen view with large art, glass transport controls, seek bar with remaining time, and Lyrics / Queue / Tools tabs.
@@ -57,7 +63,7 @@ Settings → Pages → Source: **GitHub Actions**. The *Deploy GitHub Pages* wor
 The `www/` folder is the Android web bundle. After editing root files run `./scripts/sync-www.sh` (CI also does this on release).
 1. Push everything to the `main` branch.
 2. Open **Actions → Build m0xplaylitz Android APK → Run workflow**.
-3. Download the `m0xplaylitz-v1.8-android-debug` artifact and unzip it to get `app-debug.apk`.
+3. Download the `m0xplaylitz-v1.9-android-debug` artifact and unzip it to get `app-debug.apk`.
 
 The workflow generates the Android wrapper with Capacitor during CI, installs the app icon from `android-plugin/res/` and adds the music scanner from `android-plugin/` (plus the audio permission). The output is a **debug APK**, not a signed Play Store release.
 
@@ -74,7 +80,7 @@ MIT
 
 ## Releasing
 ```bash
-git tag v1.8.0 && git push --tags   # builds the APK and attaches it to a GitHub Release
+git tag v1.9.0 && git push --tags   # builds the APK and attaches it to a GitHub Release
 ```
 
 ## Not included
