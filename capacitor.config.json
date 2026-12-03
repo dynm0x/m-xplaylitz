@@ -1,6 +1,5 @@
 {
-  "appId": "com.dynm0x.m0xplaylitz",
+  "appId": "com.m0xplaylitz.app",
   "appName": "m0xplaylitz",
-  "webDir": "www",
-  "bundledWebRuntime": false
+  "webDir": "www"
 }
