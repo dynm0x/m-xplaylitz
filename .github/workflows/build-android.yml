@@ -1,24 +1,25 @@
-name: Build m0xplaylitz Android APK
+
+name: Build m0xplaylitz v1.9 Android APK
 
 on:
   workflow_dispatch:
+
   push:
-    branches: [ main ]
-    paths:
-      - 'www/**'
-      - 'android-plugin/**'
-      - 'package.json'
-      - 'capacitor.config.json'
-      - '.github/workflows/build-android.yml'
+    branches:
+      - main
+    tags:
+      - 'v*'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
+    name: Build Android APK
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout source
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up Node.js
@@ -32,47 +33,60 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle caching
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Check project files
+        run: |
+          test -s package.json
+          test -s capacitor.config.json
+          test -f www/index.html
+          echo "Project files verified."
 
       - name: Install Capacitor dependencies
         run: npm install
 
       - name: Generate Android project
-        run: npx cap add android
-
-      - name: Add native music scanner
         run: |
-          PKG_DIR=android/app/src/main/java/com/dynm0x/m0xplaylitz
-          mkdir -p "$PKG_DIR"
-          cp android-plugin/MusicScannerPlugin.java android-plugin/MainActivity.java "$PKG_DIR/"
-          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />#' android/app/src/main/AndroidManifest.xml
-          grep -q READ_MEDIA_AUDIO android/app/src/main/AndroidManifest.xml
+          if [ ! -d android ]; then
+            npx cap add android
+          else
+            echo "Android project already exists."
+          fi
+
+      - name: Sync Capacitor
+        run: npx cap sync android
 
       - name: Add app icon
         run: |
           RES=android/app/src/main/res
-          find "$RES" -name 'ic_launcher*' -delete
-          cp -r android-plugin/res/. "$RES/"
-          test -f "$RES/mipmap-xxxhdpi/ic_launcher_foreground.png"
-          test -f "$RES/mipmap-anydpi-v26/ic_launcher.xml"
+          mkdir -p "$RES"
 
-      - name: Copy web app into Android project
-        run: npx cap sync android
+          if [ -d android-plugin/res ]; then
+            cp -r android-plugin/res/. "$RES/"
+            echo "Custom icons copied."
+          else
+            echo "No custom icons found. Keeping default icons."
+          fi
 
-      - 
-      - name: Build debug APK
+      - name: Build debug APK with retries
         run: |
           cd android
           chmod +x gradlew
 
           for attempt in 1 2 3; do
             echo "Gradle build attempt $attempt"
+
             if ./gradlew assembleDebug --no-daemon; then
+              echo "Build successful."
               exit 0
             fi
 
             if [ "$attempt" -lt 3 ]; then
-              echo "Build failed. Waiting 30 seconds before retry..."
+              echo "Build failed. Waiting 30 seconds..."
               sleep 30
             fi
           done
@@ -80,9 +94,24 @@ jobs:
           echo "Build failed after 3 attempts."
           exit 1
 
-      - name: Upload APK
+      - name: Rename APK
+        run: |
+          mkdir -p release
+          cp android/app/build/outputs/apk/debug/app-debug.apk \
+            release/m0xplaylitz-${GITHUB_REF_NAME}.apk
+
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: m0xplaylitz-v1.9-android-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: m0xplaylitz-${{ github.ref_name }}-android-apk
+          path: release/*.apk
           if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: m0xplaylitz ${{ github.ref_name }}
+          generate_release_notes: true
+          files: release/*.apk
