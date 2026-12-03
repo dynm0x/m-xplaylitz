@@ -1,6 +1,6 @@
 <p align="center"><img src="icons/icon-512.png" alt="m0xplaylitz icon" width="168"></p>
 
-<h1 align="center">m0xplaylitz — Liquid Glass v1.8</h1>
+<h1 align="center">m0xplaylitz — Liquid Glass v1.9</h1>
 
 Offline-first Liquid Glass music player: local library, playlists, custom crossfade, sleep timer and playback speed. Web app + Android APK.
 
