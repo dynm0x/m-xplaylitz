@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="v19.css?v=2.1.5">
   <link rel="stylesheet" href="v20.css?v=2.1.5">
   <link rel="stylesheet" href="v21.css?v=2.1.5">
-  <link rel="stylesheet" href="v215.css?v=2.1.5-hotfix1">
+  <link rel="stylesheet" href="v215.css?v=2.1.5-hotfix2">\n  <link rel="stylesheet" href="v216.css?v=2.1.6">
 </head>
 <body>
   <div id="intro215" class="intro215" aria-hidden="true">
@@ -114,20 +114,47 @@
       </aside>
     </main>
 
+  </div>
+
     <footer class="bottom-player glass">
       <div class="mini-track"><div id="miniCover" class="mini-cover">♫</div><div class="mini-info"><strong id="miniTitle">Nothing playing</strong><span id="miniArtist">Add music to start</span></div></div>
       <div class="mini-controls"><button id="miniPrev" class="control-btn">|◀</button><button id="miniPlay" class="mini-play">▶</button><button id="miniNext" class="control-btn">▶|</button></div>
       <div class="mini-progress"><span id="miniElapsed">0:00</span><div class="mini-line"><i id="miniProgress"></i></div><span id="miniDuration">0:00</span></div>
       <button id="openLibrary" class="icon-btn" title="Library">▤</button>
     </footer>
-  </div>
 
   <section id="fullPlayer215" class="full-player215" aria-hidden="true">
-    <div class="fp-backdrop"></div><div class="fp-top"><button id="fpClose" aria-label="Close player">⌄</button><span>NOW PLAYING</span><button id="fpMore">•••</button></div>
-    <div class="fp-content"><img id="fpCover" alt="Album artwork"><div class="fp-meta"><div class="fp-titles"><strong id="fpTitle">Nothing playing</strong><span id="fpArtist">Choose a song</span></div><button id="fpFav">♡</button></div>
-    <div class="fp-progress"><input id="fpSeek" type="range" min="0" max="1000" value="0"><div><span id="fpElapsed">0:00</span><span id="fpDuration">0:00</span></div></div>
-    <div class="fp-controls"><button id="fpShuffle">⤨</button><button id="fpPrev">|◀</button><button id="fpPlay">▶</button><button id="fpNext">▶|</button><button id="fpRepeat">↻</button></div>
-    <div class="fp-next">NEXT UP</div></div>
+    <div class="fp-backdrop" aria-hidden="true"></div>
+    <div class="fp-top">
+      <button id="fpClose" aria-label="Close player">⌄</button>
+      <span>NOW PLAYING</span>
+      <button id="fpMore" aria-label="More options">•••</button>
+    </div>
+    <div class="fp-content">
+      <div class="fp-artwork" aria-hidden="true"><img id="fpCover" alt=""></div>
+      <div class="fp-bottom">
+        <div class="fp-meta">
+          <div class="fp-titles"><strong id="fpTitle">Nothing playing</strong><span id="fpArtist">Choose a song</span></div>
+          <button id="fpFav" aria-label="Favorite">♡</button>
+          <button id="fpAdd" aria-label="Add to playlist">⊕</button>
+        </div>
+        <div class="fp-progress">
+          <input id="fpSeek" type="range" min="0" max="1000" value="0">
+          <div><span id="fpElapsed">0:00</span><span id="fpDuration">0:00</span></div>
+        </div>
+        <div class="fp-controls">
+          <button id="fpShuffle" aria-label="Shuffle">⤨</button>
+          <button id="fpPrev" aria-label="Previous">|◀</button>
+          <button id="fpPlay" aria-label="Play or pause">▶</button>
+          <button id="fpNext" aria-label="Next">▶|</button>
+          <button id="fpRepeat" aria-label="Repeat">↻</button>
+        </div>
+        <button class="fp-next" id="fpQueueToggle"><span id="fpNextTrack">Next up · Queue</span><span>›</span></button>
+      </div>
+    </div>
+    <div class="fp-queue" id="fpQueue" aria-hidden="true">
+      <div class="fp-queue-handle"></div><div class="fp-queue-heading">Playing next</div><div id="fpQueueItems"></div>
+    </div>
   </section>
   <input id="filePicker" type="file" accept="audio/*" multiple hidden>
   <input id="folderPicker" type="file" accept="audio/*" webkitdirectory directory multiple hidden>
@@ -138,6 +165,6 @@
   <script src="v19.js?v=2.1.5"></script>
   <script src="v20.js?v=2.1.5"></script>
   <script src="v21.js?v=2.1.5"></script>
-  <script src="v215.js?v=2.1.5"></script>
+  <script src="v215.js?v=2.1.5"></script>\n  <script src="v216.js?v=2.1.6"></script>
 </body>
 </html>

@@ -80,3 +80,60 @@ body{min-height:100svh;overscroll-behavior-y:contain}
 body:has(.full-player215.open) .bar21,body:has(.full-player215.open) .bottom-player{visibility:hidden;pointer-events:none}
 @media(max-width:560px){.app-shell{padding-bottom:calc(var(--sab, env(safe-area-inset-bottom,0px)) + 270px)!important}.bottom-player{min-height:56px;gap:8px;padding:8px 10px!important}.bottom-player .mini-progress{display:none}}
 @media(min-width:561px){.app-shell{padding-bottom:calc(var(--sab, env(safe-area-inset-bottom,0px)) + 270px)!important}}
+
+/* HOTFIX 2 — isolate the scroll viewport above the two fixed playback docks.
+   The previous padding-only patch still let the document paint underneath them. */
+@media (max-width: 700px) {
+  html, body {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+  body {
+    height: 100dvh;
+    min-height: 100dvh;
+    overflow: hidden;
+  }
+  .app-shell {
+    height: calc(100dvh - var(--sab, 0px) - 164px);
+    min-height: 0 !important;
+    max-height: calc(100dvh - var(--sab, 0px) - 164px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 18px !important;
+  }
+  .bottom-player {
+    position: fixed !important;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: calc(var(--sab, 0px) + 100px) !important;
+    width: auto !important;
+    max-width: none !important;
+    min-height: 56px;
+    transform: none !important;
+    z-index: 40 !important;
+  }
+  .bar21 {
+    position: fixed !important;
+    left: calc(env(safe-area-inset-left, 0px) + 10px) !important;
+    right: calc(env(safe-area-inset-right, 0px) + 10px) !important;
+    bottom: calc(var(--sab, 0px) + 14px) !important;
+    height: 72px !important;
+    min-height: 72px !important;
+    z-index: 41 !important;
+  }
+  body:has(.full-player215.open) .app-shell {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  body:has(.full-player215.open) .bottom-player,
+  body:has(.full-player215.open) .bar21 {
+    display: none !important;
+  }
+  body.kb21 .app-shell {
+    height: calc(100dvh - var(--kb, 0px));
+    max-height: calc(100dvh - var(--kb, 0px));
+  }
+}

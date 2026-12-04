@@ -45,3 +45,4 @@
 
 ## 1.6.2
 - New vinyl app icon
+\n## v2.1.6 — Immersive Full Player\n\n- Reworked Full Player into a true edge-to-edge artwork-led screen.\n- Added glass metadata pill, favorite/add controls, full-width seek bar, five playback controls, and a slide-up queue drawer.\n- Removed the square cover layout from Full Player; artwork now fills the player background with a contrast gradient.\n- Hid the Home mini-player and app navigation while Full Player is open.\n- Added cache-busted `v216.css` and `v216.js` assets.\n
