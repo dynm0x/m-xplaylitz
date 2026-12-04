@@ -105,7 +105,8 @@ $$('npPanel').onclick = e => {
   if (a) renderPanel();
 };
 const open = () => { if (!cur()) return; fillNP(); np.classList.add('open'); };
-document.querySelector('.mini-track').onclick = open;
+/* Player 2 disabled: the mini-player now opens only v2.1.7 Player 1. */
+document.querySelector('.mini-track').onclick = null;
 $$('npClose').onclick = () => np.classList.remove('open');
 $$('npPlay').onclick = togglePlay; $$('npPrev').onclick = previous; $$('npNext').onclick = next;
 $$('npFav').onclick = () => { const t = cur(); if (t) { toggleFavorite(t.id); $$('npFav').textContent = favorites.has(t.id) ? '♥' : '♡'; } };

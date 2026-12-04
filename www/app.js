@@ -503,9 +503,9 @@ async function beginCrossfade(seconds) {
     gains[oldDeck].gain.cancelScheduledValues(now);
     gains[newDeck].gain.cancelScheduledValues(now);
     gains[oldDeck].gain.setValueAtTime(1, now);
-    gains[newDeck].gain.setValueAtTime(0, now);
+    gains[newDeck].gain.setValueAtTime(0.001, now);
     gains[oldDeck].gain.linearRampToValueAtTime(0, now + seconds);
-    gains[newDeck].gain.linearRampToValueAtTime(1, now + seconds);
+    gains[newDeck].gain.exponentialRampToValueAtTime(1, now + seconds);
     activeDeck = newDeck;
     currentIndex = nextIndex;
     pushRecent(nextTrack.id);
@@ -664,7 +664,7 @@ async function addNativeTracks(list) {
     seen.add(item.id);
     const name = item.name || `track-${item.id}`;
     const existing = tracks.find(t => t.msId === item.id);
-    const fields = { uri: item.uri, mime: item.mime || '', name, title: item.title || titleFrom(name), artist: item.artist || 'Unknown artist', album: item.album || '', duration: item.duration || 0, size: item.size || 0 };
+    const fields = { uri: item.uri, mime: item.mime || '', name, title: item.title || titleFrom(name), artist: item.artist || 'Unknown artist', album: item.album || '', duration: item.duration || 0, size: item.size || 0, filePath: item.filePath || '' };
     if (existing) { Object.assign(existing, fields); await dbPut(existing); }
     else await dbPut({ id: makeId(), msId: item.id, lastModified: 0, blob: null, artwork: null, added: (item.added || 0) * 1000 || Date.now(), ...fields });
   }
@@ -691,7 +691,7 @@ async function scanDeviceMusic({ silent = false } = {}) {
   const label = button.innerHTML;
   if (!silent) button.textContent = 'Searching…';
   try {
-    let result = await plugin.scan({ all: false });
+    let result = await plugin.scan({ all: false, folder: localStorage.getItem('m0x_selected_folder') || '' });
     let list = (result && result.tracks) || [];
     if (!list.length && !silent && confirm('No songs were found in your Music folder. Search all audio on this device instead?')) {
       result = await plugin.scan({ all: true });

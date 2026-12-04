@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#111b22">
+  <meta name="theme-color" content="#111b22"><meta name="color-scheme" content="dark light">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>m0xplaylitz — Your music, your world</title>
@@ -11,13 +11,19 @@
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=2.1.0">
-  <link rel="stylesheet" href="v18.css?v=2.1.0">
-  <link rel="stylesheet" href="v19.css?v=2.1.0">
-  <link rel="stylesheet" href="v20.css?v=2.1.0">
-  <link rel="stylesheet" href="v21.css?v=2.1.0">
+  <link rel="stylesheet" href="styles.css?v=2.1.7">
+  <link rel="stylesheet" href="v18.css?v=2.1.7">
+  <link rel="stylesheet" href="v19.css?v=2.1.7">
+  <link rel="stylesheet" href="v20.css?v=2.1.7">
+  <link rel="stylesheet" href="v21.css?v=2.1.5">
+  <link rel="stylesheet" href="v215.css?v=2.1.5-hotfix2">\n
+  <link rel="stylesheet" href="v217.css?v=2.1.8-single">
 </head>
 <body>
+  <div id="intro215" class="intro215" aria-hidden="true">
+    <img src="icons/glass-vinyl.png" alt="" class="intro-vinyl">
+    <div class="intro-wordmark"><span>m0x</span><b>playlitz</b></div>
+  </div>
   <div class="app-shell">
     <header class="topbar">
       <div class="brand logo-wrap">
@@ -109,22 +115,59 @@
       </aside>
     </main>
 
-    <footer class="bottom-player glass">
+  </div>
+
+    <footer id="miniPlayer" class="bottom-player glass">
       <div class="mini-track"><div id="miniCover" class="mini-cover">♫</div><div class="mini-info"><strong id="miniTitle">Nothing playing</strong><span id="miniArtist">Add music to start</span></div></div>
       <div class="mini-controls"><button id="miniPrev" class="control-btn">|◀</button><button id="miniPlay" class="mini-play">▶</button><button id="miniNext" class="control-btn">▶|</button></div>
       <div class="mini-progress"><span id="miniElapsed">0:00</span><div class="mini-line"><i id="miniProgress"></i></div><span id="miniDuration">0:00</span></div>
       <button id="openLibrary" class="icon-btn" title="Library">▤</button>
     </footer>
-  </div>
 
+
+  <!-- SINGLE FULL-SCREEN PLAYER: Player 1 only -->
+  <section id="fullPlayer" class="full-player217" aria-hidden="true" style="position:fixed;inset:0;z-index:200;display:none;flex-direction:column;overflow:hidden;background:#101619;color:#fff;">
+    <img id="fpBg" class="fp217-bg" src="" alt="" aria-hidden="true">
+    <div class="fp217-shade" aria-hidden="true"></div>
+    <header class="fp217-top">
+      <button id="fpClose" type="button" aria-label="Close full player" onclick="closeFullPlayer()">⌄</button>
+      <span>NOW PLAYING</span>
+      <button id="fpMore" type="button" aria-label="More options">•••</button>
+    </header>
+    <div class="fp217-spacer"></div>
+    <section class="fp217-meta-wrap">
+      <div class="fp217-meta">
+        <div class="fp217-title-wrap"><strong id="fpTitle">Nothing playing</strong><span id="fpArtist">Choose a song</span></div>
+        <button id="fpFav" type="button" aria-label="Favorite song">♡</button>
+        <button id="fpAdd" type="button" aria-label="Add to playlist">⊕</button>
+      </div>
+    </section>
+    <section class="fp217-seek">
+      <input id="fpSeek" type="range" min="0" max="1000" value="0" aria-label="Seek in song">
+      <div class="fp217-time"><span id="fpCurrent">0:00</span><span id="fpRemaining">0:00</span></div>
+    </section>
+    <section class="fp217-controls" aria-label="Playback controls">
+      <button id="fpShuffle" type="button" aria-label="Shuffle">⤨</button>
+      <button id="fpPrev" type="button" aria-label="Previous song">|◀</button>
+      <button id="fpPlay" type="button" aria-label="Play or pause">▶</button>
+      <button id="fpNext" type="button" aria-label="Next song">▶|</button>
+      <button id="fpRepeat" type="button" aria-label="Repeat">↻</button>
+    </section>
+    <button id="fpNextUp" class="fp217-next" type="button" onclick="openQueue()"><strong id="fpNextLabel">Next up · Queue</strong><span>›</span></button>
+    <section id="fpQueue" class="fp217-queue" aria-hidden="true">
+      <div class="fp217-handle"></div><h3>Next up</h3><div id="fpQueueItems"></div>
+    </section>
+  </section>
   <input id="filePicker" type="file" accept="audio/*" multiple hidden>
   <input id="folderPicker" type="file" accept="audio/*" webkitdirectory directory multiple hidden>
   <input id="coverPicker" type="file" accept="image/*" hidden>
   <audio id="audioA" preload="metadata"></audio><audio id="audioB" preload="metadata"></audio>
-  <script src="app.js?v=2.1.0"></script>
-  <script src="v18.js?v=2.1.0"></script>
-  <script src="v19.js?v=2.1.0"></script>
-  <script src="v20.js?v=2.1.0"></script>
-  <script src="v21.js?v=2.1.0"></script>
+  <script src="app.js?v=2.1.7"></script>
+  <script src="v18.js?v=2.1.8-single"></script>
+  <script src="v19.js?v=2.1.7"></script>
+  <script src="v20.js?v=2.1.7"></script>
+  <script src="v21.js?v=2.1.5"></script>
+  <script src="v215.js?v=2.1.5"></script>\n
+  <script src="v217.js?v=2.1.8-single"></script>
 </body>
 </html>
