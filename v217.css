@@ -17,3 +17,12 @@
 .fp217-queue{position:absolute;z-index:5;left:0;right:0;bottom:0;max-height:58%;overflow:auto;padding:12px 22px calc(env(safe-area-inset-bottom,0px) + 24px);border:1px solid rgba(255,255,255,.22);border-bottom:0;border-radius:28px 28px 0 0;background:rgba(12,15,20,.94);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);transform:translateY(105%);transition:transform .25s ease}.fp217-queue.open{transform:translateY(0)}.fp217-handle{width:52px;height:5px;border-radius:9px;background:rgba(255,255,255,.45);margin:0 auto 17px}.fp217-queue h3{margin:0 0 12px}.fp217-queue-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.12)}.fp217-queue-row img{width:48px;height:48px;object-fit:cover;border-radius:9px}.fp217-queue-row div{display:flex;min-width:0;flex-direction:column;gap:3px}.fp217-queue-row b,.fp217-queue-row small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fp217-queue-row small{color:rgba(255,255,255,.68)}
 body.fp217-open .bottom-player,body.fp217-open .side-column,body.fp217-open .bar21,body.fp217-open nav.app-bottom-nav{display:none!important}
 @media(max-height:760px){.fp217-controls{padding-top:14px}.fp217-next{min-height:54px;margin-top:16px}.fp217-meta{padding:11px 14px}.fp217-spacer{min-height:1vh}}
+
+/* v2.1.8 SINGLE-PLAYER HOTFIX: legacy v1.8 Now Playing overlay is disabled.
+   Player 1 (#fullPlayer) is the only visible full-screen player. */
+body .np,
+body .np.open {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}

@@ -4,6 +4,19 @@ let isFullPlayerOpen = false;
 (() => {
   const el = id => document.getElementById(id);
   const player = el('fullPlayer');
+  // HARD DISABLE legacy Player 2 (.np), injected by v18.js.
+  // v18 used to assign mini-track.onclick and opened a second overlay.
+  const legacyPlayer2 = document.querySelector('.np');
+  if (legacyPlayer2) {
+    legacyPlayer2.classList.remove('open');
+    legacyPlayer2.setAttribute('aria-hidden', 'true');
+    legacyPlayer2.style.display = 'none';
+    legacyPlayer2.style.visibility = 'hidden';
+    legacyPlayer2.style.pointerEvents = 'none';
+  }
+  const miniTrack = el('miniPlayer')?.querySelector('.mini-track');
+  if (miniTrack) miniTrack.onclick = null;
+
   if (!player) return;
   const safe = fn => { try { fn(); } catch (err) { console.warn('[m0xplaylitz player]', err); } };
   const activeAudio = () => (typeof audios !== 'undefined' && audios[activeDeck]) || el('audioA');
