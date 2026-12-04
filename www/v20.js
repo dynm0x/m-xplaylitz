@@ -87,7 +87,8 @@ fixTracks();
 /* ---------- 4. Scan status ---------- */
 const note = document.createElement('p'); note.className = 'scan20 subtle'; note.id = 'scan20';
 const showScan = () => { const s = LS.getItem('m0xplaylitz-lastscan'); note.textContent = s ? 'Last scan: ' + s : 'No folder scanned yet'; };
-const sheetCard = $q('.sheet .sheet-card'); if (sheetCard) { const lbl = [...sheetCard.querySelectorAll('.tool-label')].pop(); sheetCard.insertBefore(note, lbl || null); }
+const sheetCard = document.getElementById('l19list') && document.getElementById('l19list').closest('.sheet-card');
+if (sheetCard) { const lbl = [...sheetCard.querySelectorAll('.tool-label')].pop(); sheetCard.insertBefore(note, lbl || null); }
 showScan();
 const _addFiles = addFiles;
 addFiles = async function (list, ...rest) {

@@ -2,7 +2,7 @@
 (() => {
 const $q = s => document.querySelector(s), LS = localStorage;
 const toast = msg => { let t = $q('.toast19'); if (!t) { t = document.createElement('div'); t.className = 'toast19'; document.body.appendChild(t); } t.textContent = msg; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(() => t.hidden = true, 3200); };
-const artStyle = t => { const u = t && getArtworkURL(t); return u ? `style="background-image:url('${u}')"` : ''; };
+const artStyle = t => { const u = t && getThumbURL(t); return u ? `style="background-image:url('${u}')"` : ''; };
 const idxOf = id => tracks.findIndex(t => t.id === id);
 const playIds = ids => { const ix = ids.map(idxOf).filter(i => i >= 0); if (!ix.length) return; queue = ix.slice(1); renderQueue(); playTrack(ix[0]); };
 
@@ -17,11 +17,11 @@ function renderHome() {
   home.hidden = !on; if (!on) return;
   const byId = new Map(tracks.map(t => [t.id, t]));
   const quick = [...new Set([...recent, ...favorites, ...tracks.map(t => t.id)])].map(id => byId.get(id)).filter(Boolean).slice(0, 6);
-  $q('.q19').innerHTML = quick.map(t => `<button data-id="${t.id}"><div class="art19" ${artStyle(t)}>${getArtworkURL(t) ? '' : '♫'}</div><span class="t">${esc(t.title)}</span></button>`).join('');
+  $q('.q19').innerHTML = quick.map(t => `<button data-id="${t.id}"><div class="art19" ${artStyle(t)}>${getThumbURL(t) ? '' : '♫'}</div><span class="t">${esc(t.title)}</span></button>`).join('');
   const day = Math.floor(Date.now() / 864e5), mix = seeded(tracks, day).slice(0, 25);
   $q('.rec19').innerHTML = `<div class="art19" ${artStyle(mix[0])}></div><div><small>Daily Mix</small><strong>Made from your library</strong><p>${mix.length} songs · refreshes every day</p><button class="primary-btn" id="mix19">▶ Play mix</button></div>`;
   const seen = new Set(recent.slice(0, 10)), picks = seeded(tracks.filter(t => !seen.has(t.id)), day + 7).slice(0, 12);
-  $q('.pick19').innerHTML = (picks.length ? picks : tracks.slice(0, 12)).map(t => `<button data-id="${t.id}"><div class="art19" ${artStyle(t)}>${getArtworkURL(t) ? '' : '♫'}</div><b>${esc(t.title)}</b><i>${esc(t.artist || 'Local file')}</i></button>`).join('');
+  $q('.pick19').innerHTML = (picks.length ? picks : tracks.slice(0, 12)).map(t => `<button data-id="${t.id}"><div class="art19" ${artStyle(t)}>${getThumbURL(t) ? '' : '♫'}</div><b>${esc(t.title)}</b><i>${esc(t.artist || 'Local file')}</i></button>`).join('');
   $('mix19').onclick = () => playIds(mix.map(t => t.id));
 }
 home.addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) { const i = idxOf(b.dataset.id); if (i >= 0) { queue = []; renderQueue(); playTrack(i); } } });

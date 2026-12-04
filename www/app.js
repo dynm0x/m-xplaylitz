@@ -10,6 +10,7 @@ let recent = [];
 try { recent = JSON.parse(localStorage.getItem('m0xplaylitz-recent') || '[]') || []; } catch { recent = []; }
 let favorites = new Set();
 try { favorites = new Set(JSON.parse(localStorage.getItem('m0xplaylitz-favorites') || '[]')); } catch { favorites = new Set(); }
+let visibleRows = 20;
 let sortMode = localStorage.getItem('m0xplaylitz-sort') || 'library';
 const cap = window.Capacitor;
 const isNativeApp = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
@@ -82,9 +83,15 @@ function getArtworkURL(track) {
   }
   return '';
 }
+const thumbURLs = new WeakMap();
+function getThumbURL(track) {
+  const th = track && track.thumb;
+  if (th instanceof Blob) { if (!thumbURLs.has(th)) thumbURLs.set(th, URL.createObjectURL(th)); return thumbURLs.get(th); }
+  return getArtworkURL(track);
+}
 function thumb(track, small = false) {
-  const url = getArtworkURL(track);
-  return `<div class="track-thumb${small ? ' tiny-thumb' : ''}">${url ? `<img src="${url}" alt="Album artwork" loading="lazy">` : '♫'}</div>`;
+  const url = getThumbURL(track);
+  return `<div class="track-thumb${small ? ' tiny-thumb' : ''}">${url ? `<img src="${url}" alt="" width="52" height="52" loading="lazy" decoding="async">` : '♫'}</div>`;
 }
 
 function updateMediaSession(track = tracks[currentIndex]) {
@@ -333,10 +340,10 @@ function render() {
     return;
   }
   $('trackCount').textContent = `${list.length} TRACK${list.length === 1 ? '' : 'S'}`;
-  $('trackList').innerHTML = list.length ? list.map(track => {
+  $('trackList').innerHTML = list.length ? list.slice(0, visibleRows).map(track => {
     const index = tracks.findIndex(item => item.id === track.id);
     return `<div class="track-row ${index === currentIndex ? 'playing' : ''}">${thumb(track)}<div class="track-info"><strong>${esc(track.title)}</strong><span>${esc(track.artist || 'Unknown artist')}</span></div><span class="track-duration">${track.duration ? fmt(track.duration) : '—:—'}</span><div class="row-actions"><button data-play="${index}" title="Play">▶</button><button data-queue="${index}" title="Add to queue">＋</button><button data-playlist="${index}" title="Add to playlist">▤</button><button data-fav="${index}" class="fav ${favorites.has(track.id) ? 'on' : ''}" title="${favorites.has(track.id) ? 'Remove from favorites' : 'Add to favorites'}">${favorites.has(track.id) ? '♥' : '♡'}</button><button data-del="${index}" title="Remove from library">✕</button></div></div>`;
-  }).join('') : `<div class="empty-state"><div class="empty-icon">♫</div><h3>${emptyTitle(query)}</h3><p>${emptyText(query)}</p><button class="primary-btn" id="emptyAddBtn">Choose music</button></div>`;
+  }).join('') + (list.length > visibleRows ? '<div id="more21"></div>' : '') : `<div class="empty-state"><div class="empty-icon">♫</div><h3>${emptyTitle(query)}</h3><p>${emptyText(query)}</p><button class="primary-btn" id="emptyAddBtn">Choose music</button></div>`;
   document.querySelectorAll('[data-play]').forEach(button => button.onclick = () => playTrack(Number(button.dataset.play)));
   document.querySelectorAll('[data-queue]').forEach(button => button.onclick = () => { queue.push(Number(button.dataset.queue)); renderQueue(); });
   document.querySelectorAll('[data-playlist]').forEach(button => button.onclick = () => {
@@ -555,7 +562,8 @@ $('browseBtn').onclick = () => (isNativeApp ? scanDeviceMusic() : $('folderPicke
 if (isNativeApp) $('browseBtn').innerHTML = 'Find my music <span>↗</span>';
 $('filePicker').onchange = event => addFiles(event.target.files);
 $('folderPicker').onchange = event => addFiles(event.target.files, true);
-$('searchInput').oninput = render;
+let searchTimer = null;
+$('searchInput').oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { visibleRows = 20; render(); }, 150); };
 $('playBtn').onclick = $('miniPlay').onclick = togglePlay;
 $('nextBtn').onclick = $('miniNext').onclick = next;
 $('prevBtn').onclick = $('miniPrev').onclick = previous;
@@ -843,7 +851,7 @@ $('eqPreset').onchange = event => {
 syncEqUI();
 
 $('sortSelect').value = sortMode;
-$('sortSelect').onchange = event => { sortMode = event.target.value; localStorage.setItem('m0xplaylitz-sort', sortMode); render(); };
+$('sortSelect').onchange = event => { sortMode = event.target.value; localStorage.setItem('m0xplaylitz-sort', sortMode); visibleRows = 20; render(); };
 $('nowFavBtn').onclick = () => { const track = tracks[currentIndex]; if (track) toggleFavorite(track.id); };
 
 // Keyboard shortcuts: Space play/pause, ←/→ seek 5s, N next, P previous, F favorite.
