@@ -23,7 +23,7 @@ new MutationObserver(syncTheme).observe(document.body, { attributes: true, attri
 const mainCol = $q('.main-column');
 const st = document.createElement('section'); st.id = 'settings21'; st.innerHTML = '<h2>Settings</h2>';
 ['.crossfade-card', '.tools-card', '.eq-card'].forEach(s => { const el = $q(s); if (el) st.appendChild(el); });
-st.insertAdjacentHTML('beforeend', `<div class="glass set21" style="padding:20px"><p class="eyebrow" style="margin:0">MORE</p><button id="set21look">Appearance, stats &amp; backup<small>Skins, glass blur, listening stats, Vault</small></button><button id="set21scan">Music folders<small>Scan a folder or rescan saved ones</small></button><p>m0xplaylitz v2.1.0</p></div>`);
+st.insertAdjacentHTML('beforeend', `<div class="glass set21" style="padding:20px"><p class="eyebrow" style="margin:0">MORE</p><button id="set21look">Appearance, stats &amp; backup<small>Skins, glass blur, listening stats, Vault</small></button><button id="set21scan">Music Folder - Selective<small>Choose Music or Download subfolders</small></button><p>m0xplaylitz v2.1.0</p></div>`);
 mainCol.appendChild(st);
 $('set21look').onclick = () => { const g = $q('.top-actions .icon-btn[title="Settings"]'); if (g) g.click(); };
 $('set21scan').onclick = () => $('addMusicBtn').click();
@@ -41,10 +41,11 @@ $q('.section-heading').before(sub);
 const hint = document.createElement('p'); hint.id = 'hint21'; hint.textContent = 'Type to search your library'; $('trackList').before(hint);
 
 /* ---------- Bottom bar + tab routing ---------- */
-const TABS = ['home', 'tracks', 'search', 'playlists', 'settings'];
+const TAB_ORDER = ['home', 'search', 'playlist', 'settings'];
+const TABS = ['home', 'search', 'playlists', 'settings'];
 let tab21 = 'home', subV = 'all', busy = false;
 const bar = document.createElement('nav'); bar.className = 'bar21'; bar.setAttribute('aria-label', 'Main');
-bar.innerHTML = '<button data-t="home"><i>⌂</i><span>Home</span></button><button data-t="tracks"><i>♫</i><span>Your tracks</span></button><button data-t="search" class="mid" aria-label="Search"><b>⌕</b><span>Search</span></button><button data-t="playlists"><i>▤</i><span>Playlists</span></button><button data-t="settings"><i>⚙</i><span>Settings</span></button>';
+bar.innerHTML = '<button data-t="home"><i>⌂</i><span>Home</span></button><button data-t="search" class="mid" aria-label="Search"><b>⌕</b><span>Search</span></button><button data-t="playlists"><i>▤</i><span>Playlists</span></button><button data-t="settings"><i>⚙</i><span>Settings</span></button>';
 document.body.appendChild(bar);
 bar.onclick = e => { const b = e.target.closest('[data-t]'); if (b) go(b.dataset.t); };
 const setView = v => { const b = $q(`.tab[data-view="${v}"]`); if (b) b.click(); };
@@ -62,16 +63,29 @@ function go(t, o = {}) {
 sub.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; subV = b.dataset.v; visibleRows = 20; sub.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); setView(subV); };
 $('searchInput').addEventListener('input', () => document.body.classList.toggle('q21', !!$('searchInput').value.trim()));
 
-/* swipe left/right on the page to change tab */
+/* Gesture-safe horizontal navigation: never allow a tab swipe to escape to Android Home. */
 let sw = null;
 const shell = $q('.app-shell');
-shell.addEventListener('touchstart', e => { const t = e.touches[0]; sw = { x: t.clientX, y: t.clientY, t: Date.now(), ok: !e.target.closest('input,select,textarea,.pick19,.q19,.pills21,.tools21,.sub21,.bs21') }; }, { passive: true });
-shell.addEventListener('touchend', e => {
-  if (!sw || !sw.ok) return; const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
-  if (Math.abs(dx) > 110 && Math.abs(dy) < 50 && Date.now() - sw.t < 600) { const i = TABS.indexOf(tab21) + (dx < 0 ? 1 : -1); if (TABS[i]) go(TABS[i]); }
-  sw = null;
-}, { passive: true });
-
+const swipeTarget = document;
+document.addEventListener('touchstart', e => {
+  const t = e.touches[0];
+  sw = { x:t.clientX, y:t.clientY, t:Date.now(), ok:!e.target.closest('#fullPlayer215,input,select,textarea,button,.pick19,.q19,.pills21,.tools21,.sub21,.bs21,.bar21') };
+}, {passive:true});
+document.addEventListener('touchmove', e => {
+  if (!sw || !sw.ok) return;
+  const t=e.touches[0], dx=t.clientX-sw.x, dy=t.clientY-sw.y;
+  if (Math.abs(dx)>30 && Math.abs(dx)>Math.abs(dy)*1.5) e.preventDefault();
+}, {passive:false});
+document.addEventListener('touchend', e => {
+  if (!sw || !sw.ok) { sw=null; return; }
+  const t=e.changedTouches[0], dx=t.clientX-sw.x, dy=t.clientY-sw.y;
+  if (Math.abs(dx)>80 && Math.abs(dx)<500 && Math.abs(dx)>Math.abs(dy)*1.5 && Date.now()-sw.t<500) {
+    const i=TABS.indexOf(tab21)+(dx<0?1:-1); if(TABS[i]) go(TABS[i]);
+  }
+  sw=null;
+}, {passive:true});
+window.m0xGoTab = (t) => go(t === 'playlist' ? 'playlists' : t);
+window.m0xCurrentTab = () => tab21;
 /* ---------- render hook: Home/list visibility, 20-at-a-time list, playlist picker, art thumbs ---------- */
 const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { visibleRows += 20; render(); } }, { rootMargin: '600px' });
 const _render = render;
@@ -80,7 +94,7 @@ render = function () {
   document.body.classList.toggle('q21', !!$('searchInput').value.trim());
   if (home) home.hidden = !(tab21 === 'home' && tracks.length > 0 && !$('searchInput').value.trim());
   const more = $('more21'); if (more) io.observe(more);
-  $a('[data-playlist]').forEach(b => b.onclick = () => { const t = tracks[+b.dataset.playlist]; if (t) pickPlaylist(t.id); });
+  $a('[data-playlist]').forEach(b => b.onclick = () => { const t = tracks[+b.dataset.playlist]; if (t) openAddToPlaylist(t.id); });
   if (tab21 === 'playlists' && !$q('.bs21')) renderLib();
   thumbs();
 };
@@ -111,6 +125,7 @@ function actions(title, items) {
   const s = sheet21(`<h3>${esc(title)}</h3>` + items.map((it, i) => `<button class="opt" data-k="${i}">${it[0]}</button>`).join(''));
   s.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { s.remove(); items[+b.dataset.k][1](); } });
 }
+function openAddToPlaylist(trackId) { return pickPlaylist(trackId); }
 function pickPlaylist(trackId) {
   const names = Object.keys(playlists);
   const s = sheet21(`<h3>Add to playlist</h3><button class="opt" data-n="__new">＋ New playlist</button>` + names.map(n => `<button class="opt" data-n="${esc(n)}">▤ ${esc(n)} <small style="opacity:.55;margin-left:auto">${playlists[n].includes(trackId) ? '✓ added' : playlists[n].length}</small></button>`).join(''));
@@ -185,7 +200,7 @@ function renderDetail() {
 <div class="dmeta">${total ? dur(total) + ' • ' : ''}${list.length} song${list.length === 1 ? '' : 's'}</div>
 <div class="dact">${isPl ? '<button class="addm21" data-a="add"><i>+</i> Add music</button>' : '<span></span>'}<div class="dplay"><button class="shuf21 ${shuf ? 'on' : ''}" data-a="shuf" aria-label="Shuffle">⤨</button><button class="play21" data-a="play" aria-label="Play">▶</button></div></div>
 ${isPl ? `<div class="tools21"><button data-a="add">+ Add</button><button data-a="edit">${editMode ? '✓ Done' : '☰ Edit'}</button><button data-a="sort">⇅ Sort</button><button data-a="rename">✎ Name &amp; details</button><button data-a="more">⋮ More</button></div>` : ''}
-<div class="dsongs">${list.length ? list.map((t, i) => `<div class="srow ${cur && cur.id === t.id ? 'playing' : ''}" data-id="${esc(t.id)}"><div class="cv">${cover([t])}</div><div class="i"><b>${esc(t.title)}</b><span><i class="dl" style="font-style:normal">↓</i> ${esc(t.artist || 'Unknown artist')}</span></div>${editMode && isPl ? `<button data-s="up" data-i="${i}">↑</button><button data-s="dn" data-i="${i}">↓</button><button data-s="rm" data-i="${i}">−</button>` : '<button data-s="menu" aria-label="More">⋮</button>'}</div>`).join('') : '<p class="subtle" style="text-align:center;padding:30px 0">No songs yet.' + (isPl ? ' Tap “Add music”.' : '') + '</p>'}</div>`;
+<div class="dsongs">${list.length ? list.map((t, i) => `<div class="srow ${cur && cur.id === t.id ? 'playing' : ''}" data-id="${esc(t.id)}"><div class="cv">${cover([t])}</div><div class="i"><b>${esc(t.title)}</b><span><i class="dl" style="font-style:normal">↓</i> ${esc(t.artist || 'Unknown artist')}</span>${detail.kind === 'local' && t.filePath ? `<small class="folder-path215">${esc(t.filePath.split('/').slice(-2,-1)[0] || 'Local files')}</small>` : ''}</div>${editMode && isPl ? `<button data-s="up" data-i="${i}">↑</button><button data-s="dn" data-i="${i}">↓</button><button data-s="rm" data-i="${i}">−</button>` : '<button data-s="menu" aria-label="More">⋮</button>'}</div>`).join('') : '<p class="subtle" style="text-align:center;padding:30px 0">No songs yet.' + (isPl ? ' Tap “Add music”.' : '') + '</p>'}</div>`;
 }
 function playList(ids, start) {
   const all = ids.map(id => tracks.findIndex(t => t.id === id)).filter(i => i >= 0); if (!all.length) return toast('Nothing to play yet');
@@ -275,7 +290,7 @@ function peekText() {
 new MutationObserver(peekText).observe($('npPanel'), { childList: true });
 new MutationObserver(() => { if (np.classList.contains('open')) { syncMode(); setSheet(false); peekText(); } }).observe(np, { attributes: true, attributeFilter: ['class'] });
 const _updNow = updateNow; updateNow = function () { _updNow(); peekText(); };
-addB.onclick = () => { const t = tracks[currentIndex]; if (t) pickPlaylist(t.id); };
+addB.onclick = () => { const t = tracks[currentIndex]; if (t) openAddToPlaylist(t.id); };
 const openTab = t => { const b = np.querySelector(`.np-tabs [data-t="${t}"]`); if (b) b.click(); setSheet(true); };
 more.onclick = () => actions('Now playing', [['▤ Add to playlist', () => addB.click()], ['🖼 Change cover art', () => $('addCoverBtn').click()], ['♪ Lyrics', () => openTab('lyrics')], ['☰ Queue', () => openTab('queue')], ['⚙ Tools (A-B loop, visualizer…)', () => openTab('tools')]]);
 let g = null;

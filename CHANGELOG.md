@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.5
+- Four-item bottom navigation and gesture routing.
+- Transparent Android status/navigation bars with status icon mode bridge.
+- Selective Music and Download subfolder scanner.
+- Full-screen player overlay and glass-vinyl intro.
+- Dual-deck crossfade check loop and exponential fade-in.
+- Kotlin Android activity and MediaStore plugin.
+
+# Changelog
+
 ## 2.1.0
 - **Bottom navigation:** the top tabs are gone. A glass oval bar holds Home | Your tracks | Search (raised centre button) | Playlists | Settings. Swipe left/right on a page to change tab.
 - **Your tracks** tab (All | Favorites | Recently played pills) with Library order, track count and a green highlight on the playing row. Lists load 20 rows at a time.
