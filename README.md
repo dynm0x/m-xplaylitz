@@ -1,12 +1,19 @@
 <p align="center"><img src="icons/icon-512.png" alt="m0xplaylitz icon" width="168"></p>
 
-<h1 align="center">m0xplaylitz — Liquid Glass v2.0</h1>
+<h1 align="center">m0xplaylitz — Liquid Glass v2.1</h1>
 
 Offline-first Liquid Glass music player: local library, playlists, custom crossfade, sleep timer and playback speed. Web app + Android APK.
 
 > Your music. Your device. Pure Liquid Glass.
 
 m0xplaylitz plays the music you already own, wrapped in a translucent pearl interface that looks right on phone and desktop. No streaming account, no ads, no internet required.
+
+## What's new in v2.1
+- **Bottom bar navigation:** Home | Your tracks | **Search** (raised centre) | Playlists | Settings. Swipe a page left/right to change tab. The old top tabs and the Now Playing page are gone; tap the mini player for the full-screen player.
+- **Apple Music-style player:** full-bleed album art, floating glass title pill with a red heart, thin progress bar, circle controls, and a lyrics / queue / tools sheet that peeks from the bottom (swipe up / down).
+- **Spotify-style library:** collage covers, Local Files folder, playlist page with **+ Add music**, shuffle, play, edit, sort and an add-songs sheet.
+- **Settings page:** crossfade, playback tools and equalizer, plus appearance and backup.
+- **Smoother:** lighter rendering, 20-at-a-time lists, small WebP thumbnails, and on Android edge-to-edge with a ~90 Hz display mode.
 
 ## What's new in v2.0
 - **New logo:** a transparent, slowly spinning vinyl with a red label, and a glass wordmark (white/dark `m0x` + red `playlitz`).
@@ -71,7 +78,7 @@ Settings → Pages → Source: **GitHub Actions**. The *Deploy GitHub Pages* wor
 The `www/` folder is the Android web bundle. After editing root files run `./scripts/sync-www.sh` (CI also does this on release).
 1. Push everything to the `main` branch.
 2. Open **Actions → Build m0xplaylitz Android APK → Run workflow**.
-3. Download the `m0xplaylitz-v2.0-android-debug` artifact and unzip it to get `app-debug.apk`.
+3. Download the `m0xplaylitz-v2.1-android-debug` artifact and unzip it to get `app-debug.apk`.
 
 The workflow generates the Android wrapper with Capacitor during CI, installs the app icon from `android-plugin/res/` and adds the music scanner from `android-plugin/` (plus the audio permission). The output is a **debug APK**, not a signed Play Store release.
 
@@ -88,7 +95,7 @@ MIT
 
 ## Releasing
 ```bash
-git tag v2.0.0 && git push --tags   # builds the APK and attaches it to a GitHub Release
+git tag v2.1.0 && git push --tags   # builds the APK and attaches it to a GitHub Release
 ```
 
 ## Not included

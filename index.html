@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#e9edf2">
+  <meta name="theme-color" content="#111b22">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>m0xplaylitz — Your music, your world</title>
@@ -11,10 +11,11 @@
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=2.0.0">
-  <link rel="stylesheet" href="v18.css?v=2.0.0">
-  <link rel="stylesheet" href="v19.css?v=2.0.0">
-  <link rel="stylesheet" href="v20.css?v=2.0.0">
+  <link rel="stylesheet" href="styles.css?v=2.1.0">
+  <link rel="stylesheet" href="v18.css?v=2.1.0">
+  <link rel="stylesheet" href="v19.css?v=2.1.0">
+  <link rel="stylesheet" href="v20.css?v=2.1.0">
+  <link rel="stylesheet" href="v21.css?v=2.1.0">
 </head>
 <body>
   <div class="app-shell">
@@ -86,20 +87,20 @@
         <div class="crossfade-card glass">
           <div class="crossfade-head"><div><p class="eyebrow">SEAMLESS LISTENING</p><h3>Custom crossfade</h3></div><button type="button" class="switch-wrap" id="crossfadeToggle" role="switch" aria-checked="false" aria-pressed="false" aria-label="Enable custom crossfade"><span class="switch-track" aria-hidden="true"></span></button></div>
           <p class="subtle">Blend the end of one track into the next.</p>
-          <div class="range-label"><span>Fade duration</span><strong id="fadeValue">4 seconds</strong></div>
-          <input id="fadeRange" type="range" min="1" max="12" step="1" value="4">
+          <div class="range-label"><span>Fade duration</span><strong id="fadeValue">10 seconds</strong></div>
+          <input id="fadeRange" type="range" min="1" max="12" step="1" value="10">
           <div class="range-ends"><span>1s</span><span>12s</span></div>
         </div>
         <div class="tools-card glass">
           <div class="crossfade-head"><div><p class="eyebrow">LISTEN YOUR WAY</p><h3>Playback tools</h3></div><span class="tools-icon">◷</span></div>
           <label class="tool-label" for="speedSelect">Playback speed</label>
           <select id="speedSelect" class="tool-select"><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1" selected>Normal · 1×</option><option value="1.1">1.1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select>
-          <div class="sleep-row"><div><label class="tool-label" for="sleepSelect">Sleep timer</label><p class="subtle small" id="sleepStatus">Stops playback when time is up</p></div><select id="sleepSelect" class="tool-select sleep-select"><option value="0">Off</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option></select></div>
+          <div class="sleep-row"><div><label class="tool-label" for="sleepSelect">Sleep timer</label><p class="subtle small" id="sleepStatus">Stops playback when time is up</p></div><select id="sleepSelect" class="tool-select sleep-select"><option value="0">Off</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></div>
         </div>
         <div class="eq-card glass">
           <div class="crossfade-head"><div><p class="eyebrow">SHAPE YOUR SOUND</p><h3>Equalizer</h3></div><span class="tools-icon">☰</span></div>
           <label class="tool-label" for="eqPreset">Preset</label>
-          <select id="eqPreset" class="tool-select"><option value="flat">Flat</option><option value="bass">Bass boost</option><option value="vocal">Vocal</option><option value="treble">Treble boost</option><option value="custom">Custom</option></select>
+          <select id="eqPreset" class="tool-select"><option value="custom">Custom</option><option value="flat">Flat</option><option value="bass">Bass boost</option><option value="vocal">Vocal</option><option value="treble">Treble boost</option></select>
           <div class="eq-band"><label for="eqBass">Bass</label><input id="eqBass" type="range" min="-10" max="10" step="1" value="0"><span id="eqBassVal">0 dB</span></div>
           <div class="eq-band"><label for="eqMid">Mid</label><input id="eqMid" type="range" min="-10" max="10" step="1" value="0"><span id="eqMidVal">0 dB</span></div>
           <div class="eq-band"><label for="eqTreble">Treble</label><input id="eqTreble" type="range" min="-10" max="10" step="1" value="0"><span id="eqTrebleVal">0 dB</span></div>
@@ -120,9 +121,10 @@
   <input id="folderPicker" type="file" accept="audio/*" webkitdirectory directory multiple hidden>
   <input id="coverPicker" type="file" accept="image/*" hidden>
   <audio id="audioA" preload="metadata"></audio><audio id="audioB" preload="metadata"></audio>
-  <script src="app.js?v=2.0.0"></script>
-  <script src="v18.js?v=2.0.0"></script>
-  <script src="v19.js?v=2.0.0"></script>
-  <script src="v20.js?v=2.0.0"></script>
+  <script src="app.js?v=2.1.0"></script>
+  <script src="v18.js?v=2.1.0"></script>
+  <script src="v19.js?v=2.1.0"></script>
+  <script src="v20.js?v=2.1.0"></script>
+  <script src="v21.js?v=2.1.0"></script>
 </body>
 </html>

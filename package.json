@@ -1,6 +1,6 @@
 {
   "name": "m0xplaylitz",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Offline Liquid Glass music player (web + Android via Capacitor).",
   "license": "MIT",
