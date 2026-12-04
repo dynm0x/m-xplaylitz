@@ -66,3 +66,17 @@ body.kb21 .bar21,body.kb21 .bottom-player{display:none}
 
 .local-tools215>#localShuffle215{background:rgba(127,127,127,.18);color:inherit}
 .local-tools215>#localPlay215{width:56px;height:56px;padding:0;border-radius:50%;background:#1db954;color:#fff;font-size:20px}
+
+/* v2.1.5 hotfix — reserve real space for the mini-player and floating tab bar.
+   The previous 185px reserve allowed the fixed controls to cover the last cards. */
+:root{--m0x-dock-space:270px}
+html{min-height:100%;scroll-padding-bottom:calc(var(--sab, env(safe-area-inset-bottom,0px)) + var(--m0x-dock-space))}
+body{min-height:100svh;overscroll-behavior-y:contain}
+.app-shell{min-height:100svh;padding-bottom:calc(var(--sab, env(safe-area-inset-bottom,0px)) + var(--m0x-dock-space))!important}
+.bottom-player{bottom:calc(var(--sab, env(safe-area-inset-bottom,0px)) + 100px)!important;left:12px!important;right:12px!important;width:auto!important;max-width:none!important;transform:none!important;z-index:29!important}
+.bar21{left:calc(env(safe-area-inset-left,0px) + 10px)!important;right:calc(env(safe-area-inset-right,0px) + 10px)!important;bottom:calc(var(--sab, env(safe-area-inset-bottom,0px)) + 14px)!important;width:auto!important;max-width:none!important;transform:none!important;height:72px!important;min-height:72px!important;z-index:30!important}
+/* Never let fixed playback controls cover the final scrollable content. */
+.app-shell::after{content:"";display:block;height:0;flex:none}
+body:has(.full-player215.open) .bar21,body:has(.full-player215.open) .bottom-player{visibility:hidden;pointer-events:none}
+@media(max-width:560px){.app-shell{padding-bottom:calc(var(--sab, env(safe-area-inset-bottom,0px)) + 270px)!important}.bottom-player{min-height:56px;gap:8px;padding:8px 10px!important}.bottom-player .mini-progress{display:none}}
+@media(min-width:561px){.app-shell{padding-bottom:calc(var(--sab, env(safe-area-inset-bottom,0px)) + 270px)!important}}
