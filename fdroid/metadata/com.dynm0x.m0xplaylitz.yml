@@ -1,0 +1,9 @@
+Categories:
+  - Music & Audio
+License: MIT
+SourceCode: https://github.com/dynm0x/m-xplaylitz
+IssueTracker: https://github.com/dynm0x/m-xplaylitz/issues
+AutoName: m0xplaylitz
+Summary: Offline liquid-glass music player
+Description: |-
+  Plays the music on your device. Scan folders, synced lyrics, equalizer, queue and local backups.
