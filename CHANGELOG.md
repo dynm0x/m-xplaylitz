@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.1
+- **App icon:** the Android build now installs the m0xplaylitz icon through `scripts/install-icons.sh`. It removes Capacitor's default blue "X" icon, copies the committed icons, rebuilds them from `icons/icon-1024.png` if they are missing, and stops the build with a clear error if anything is wrong.
+
+## 2.2.0
+- **APK build always uses the newest web files:** the Android workflow now syncs the root files into `www/` itself and also runs when `index.html`, `*.js`, `*.css` or `scripts/` change (before, uploading only the root files left the APK on the old version).
+- **Swipe-back in the Android app:** the left edge is reserved for the player while it is open, the drag zone is 64 px wide, and the system Back gesture slides the player away instead of cutting it.
+- Settings shows a build line (version, Android app or Browser, bridge and scanner status).
+
 ## 2.1.9
 - **"Use this folder" now works and scans:** the chosen folder (and its sub-folders) is read directly through Android's folder access, so songs show up even if Android hasn't indexed them yet. Title, artist, album and length come from the files. Any folder is accepted (Music, moxplaylitz-music, SD card), not only Music/Download.
 

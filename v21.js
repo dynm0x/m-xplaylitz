@@ -23,7 +23,7 @@ new MutationObserver(syncTheme).observe(document.body, { attributes: true, attri
 const mainCol = $q('.main-column');
 const st = document.createElement('section'); st.id = 'settings21'; st.innerHTML = '<h2>Settings</h2>';
 ['.crossfade-card', '.tools-card', '.eq-card'].forEach(s => { const el = $q(s); if (el) st.appendChild(el); });
-st.insertAdjacentHTML('beforeend', `<div class="glass set21" style="padding:20px"><p class="eyebrow" style="margin:0">MORE</p><button id="set21look">Appearance, stats &amp; backup<small>Skins, glass blur, listening stats, Vault</small></button><button id="set21scan">Music folders<small>Scan a folder or rescan saved ones</small></button><p>m0xplaylitz v2.1.0</p></div>`);
+st.insertAdjacentHTML('beforeend', `<div class="glass set21" style="padding:20px"><p class="eyebrow" style="margin:0">MORE</p><button id="set21look">Appearance, stats &amp; backup<small>Skins, glass blur, listening stats, Vault</small></button><button id="set21scan">Music folders<small>Scan a folder or rescan saved ones</small></button><p id="ver21">m0xplaylitz</p></div>`);
 mainCol.appendChild(st);
 $('set21look').onclick = () => { const g = $q('.top-actions .icon-btn[title="Settings"]'); if (g) g.click(); };
 $('set21scan').onclick = () => $('addMusicBtn').click();
@@ -278,14 +278,14 @@ function peekText() {
 }
 new MutationObserver(peekText).observe($('npPanel'), { childList: true });
 const seekGuard = () => { try { if (!window.M0xNative) return; const open = np.classList.contains('open'), r = $('npSeek').getBoundingClientRect(), d = devicePixelRatio || 1, pad = 16;
-  M0xNative.setSeekExclusion(open ? Math.round((r.left - pad) * d) : 0, open ? Math.round((r.top - pad) * d) : 0, open ? Math.round((r.right + pad) * d) : 0, open ? Math.round((r.bottom + pad) * d) : 0); } catch { } };
+  M0xNative.setPlayerOpen(open); M0xNative.setSeekExclusion(open ? Math.round((r.left - pad) * d) : 0, open ? Math.round((r.top - pad) * d) : 0, open ? Math.round((r.right + pad) * d) : 0, open ? Math.round((r.bottom + pad) * d) : 0); } catch { } };
 new MutationObserver(() => { if (np.classList.contains('open')) { syncMode(); setSheet(false); peekText(); } setTimeout(seekGuard, 400); }).observe(np, { attributes: true, attributeFilter: ['class'] });
 const _updNow = updateNow; updateNow = function () { _updNow(); peekText(); };
 addB.onclick = () => { const t = tracks[currentIndex]; if (t) pickPlaylist(t.id); };
 const openTab = t => { const b = np.querySelector(`.np-tabs [data-t="${t}"]`); if (b) b.click(); setSheet(true); };
 more.onclick = () => actions('Now playing', [['▤ Add to playlist', () => addB.click()], ['🖼 Change cover art', () => $('addCoverBtn').click()], ['♪ Lyrics', () => openTab('lyrics')], ['☰ Queue', () => openTab('queue')], ['⚙ Tools (A-B loop, visualizer…)', () => openTab('tools')]]);
 let g = null;
-np.addEventListener('touchstart', e => { const t = e.touches[0]; g = { edge: t.clientX <= 32, x: t.clientX, y: t.clientY, inSheet: !!e.target.closest('.np-sheet'), head: !!e.target.closest('.np-peek,.np-tabs'), skip: !!e.target.closest('input[type=range],canvas,.bs21') }; }, { passive: true });
+np.addEventListener('touchstart', e => { const t = e.touches[0]; g = { edge: t.clientX <= 64, x: t.clientX, y: t.clientY, inSheet: !!e.target.closest('.np-sheet'), head: !!e.target.closest('.np-peek,.np-tabs'), skip: !!e.target.closest('input[type=range],canvas,.bs21') }; }, { passive: true });
 np.addEventListener('touchmove', e => {                      // swipe-back: drag from the left edge
   if (!g || g.skip || !g.edge) return; const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
   if (!g.drag && dx > 10 && dx > Math.abs(dy) * 1.2) g.drag = true;
