@@ -1,3 +1,0 @@
-- New logo: transparent spinning vinyl and glass wordmark
-- Song names cleaned automatically; real title and artist read from MP3 tags
-- Album art with a soft blurred glow

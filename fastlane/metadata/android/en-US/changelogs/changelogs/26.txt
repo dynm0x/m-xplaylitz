@@ -1,1 +1,0 @@
-- Use this folder now scans the chosen folder directly

@@ -1,4 +1,0 @@
-- Pick a music folder in Settings and filter Local Files by folder
-- Folder picker starts in Music; Scan All Music needs no picker
-- Swipe between tabs and a safer Back button
-- Smoother crossfade

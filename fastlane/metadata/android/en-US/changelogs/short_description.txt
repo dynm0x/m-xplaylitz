@@ -1,1 +1,0 @@
-Offline liquid-glass music player with folder scanning and lyrics.

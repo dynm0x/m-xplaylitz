@@ -1,5 +1,0 @@
-- Bottom navigation bar with a raised Search button
-- Apple Music-style full-screen player
-- Spotify-style playlists with Add music
-- Settings page for crossfade, playback tools and equalizer
-- Edge-to-edge screen and smoother scrolling
