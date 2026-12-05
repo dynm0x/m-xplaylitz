@@ -32,14 +32,8 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      
-- name: Set up Android SDK
-  uses: android-actions/setup-android@v3
-  with:
-    cmdline-tools-version: 14742923
-    accept-android-sdk-licenses: true
-    packages: platform-tools
-
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Install Capacitor dependencies
         run: npm install
@@ -47,47 +41,23 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
-      - name: Enable Kotlin Android sources
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          root = Path("android/build.gradle")
-          app = Path("android/app/build.gradle")
-          text = root.read_text()
-          if "kotlin-gradle-plugin" not in text:
-              m = re.search(r"(buildscript\s*\{[\s\S]*?dependencies\s*\{)", text)
-              if not m:
-                  raise SystemExit("Could not find root buildscript dependencies block")
-              text = text[:m.end()] + '\n        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.24"' + text[m.end():]
-              root.write_text(text)
-          text = app.read_text()
-          if "org.jetbrains.kotlin.android" not in text:
-              marker = "apply plugin: 'com.android.application'"
-              if marker in text:
-                  text = text.replace(marker, marker + "\napply plugin: 'org.jetbrains.kotlin.android'", 1)
-              else:
-                  text = "apply plugin: 'org.jetbrains.kotlin.android'\n" + text
-              app.write_text(text)
-          PY
-
       - name: Add native music scanner
         run: |
           PKG_DIR=android/app/src/main/java/com/dynm0x/m0xplaylitz
           mkdir -p "$PKG_DIR"
-          rm -f "$PKG_DIR/MainActivity.java" "$PKG_DIR/MusicScannerPlugin.java"
-          cp android-plugin/MainActivity.kt android-plugin/MusicScannerPlugin.kt "$PKG_DIR/"
-          sed -i '0,/<activity/s//<activity android:enableOnBackInvokedCallback="false"/' android/app/src/main/AndroidManifest.xml
+          cp android-plugin/MusicScannerPlugin.java android-plugin/MainActivity.java "$PKG_DIR/"
           sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />#' android/app/src/main/AndroidManifest.xml
-          sed -i '0,/<activity/s//<activity android:hardwareAccelerated="true"/' android/app/src/main/AndroidManifest.xml
+          sed -i '0,/<activity/s//<activity android:hardwareAccelerated="true" android:enableOnBackInvokedCallback="false" android:screenOrientation="portrait"/' android/app/src/main/AndroidManifest.xml
           grep -q READ_MEDIA_AUDIO android/app/src/main/AndroidManifest.xml
-          grep -q enableOnBackInvokedCallback android/app/src/main/AndroidManifest.xml
 
       - name: Add app icon
         run: |
           RES=android/app/src/main/res
           find "$RES" -name 'ic_launcher*' -delete
           cp -r android-plugin/res/. "$RES/"
+          # v2.1.7: transparent system bars, no forced contrast, draw into the cutout; portrait splash replaces the stock one
+          sed -i '/name="AppTheme.NoActionBar"/,/<\/style>/ s#</style>#    <item name="android:statusBarColor">@android:color/transparent</item>\n    <item name="android:navigationBarColor">@android:color/transparent</item>\n    <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>\n    <item name="android:enforceStatusBarContrast">false</item>\n    <item name="android:enforceNavigationBarContrast">false</item>\n</style>#' "$RES/values/styles.xml"
+          find "$RES" -path '*drawable-*' -name 'splash.png' -delete
           test -f "$RES/mipmap-xxxhdpi/ic_launcher_foreground.png"
           test -f "$RES/mipmap-anydpi-v26/ic_launcher.xml"
 
@@ -103,6 +73,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: m0xplaylitz-v2.1.5-android-debug
+          name: m0xplaylitz-v2.1.7-android-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
