@@ -29,7 +29,7 @@ jobs:
           find "$RES" -path '*drawable-*' -name 'splash.png' -delete
       - run: npx cap sync android && cd android && chmod +x gradlew && ./gradlew assembleDebug
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk "m0xplaylitz-${GITHUB_REF_NAME}-debug.apk"
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: m0xplaylitz-*-debug.apk
           generate_release_notes: true
