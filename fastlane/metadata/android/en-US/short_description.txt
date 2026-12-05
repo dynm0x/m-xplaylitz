@@ -1,0 +1,1 @@
+Offline black-glass music player: playlists, equalizer, sleep timer, tag editor.

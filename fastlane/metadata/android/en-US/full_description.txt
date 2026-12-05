@@ -1,0 +1,14 @@
+m0xplaylitz plays the music already on your phone, with no account, no ads and no internet needed.
+
+🌟 Playlist music - create playlists, save any folder as a playlist, add songs with a tap
+🌟 Cloud music - import tracks from the Files app, Google Drive and other cloud storage
+🌟 Folders - pick a folder inside Music (or scan all music) and filter your library by folder
+🌟 MP3 player - supports mp3, m4a, wav, flac and ogg
+🌟 Tag editor - edit a song's title, artist, album and cover picture
+🌟 Sleep timer - 5, 10, 15, 30 or 60 minutes
+🌟 Dark glass mode - black liquid-glass look, plus a light theme
+🌟 Speed control - 0.5x to 2x
+🌟 All the popular player controls - shuffle, repeat, queue, A-B loop, swipe gestures
+🌟 Equalizer - bass, mid and treble with presets
+🌟 Crossfade, synced lyrics and listening stats
+🌟 No internet music - everything plays offline
