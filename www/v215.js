@@ -117,7 +117,12 @@ window.handleAppBack = () => {
   const bs = $q('.bs21'); if (bs) { bs.remove(); return true; }
   const sh = $a('.sheet.open').pop(); if (sh) { sh.classList.remove('open'); return true; }
   const np = $q('.np.open');
-  if (np) { const s = np.querySelector('.np-sheet'); if (s && s.classList.contains('open')) s.classList.remove('open'); else $('npClose').click(); return true; }
+  if (np) {
+    const s = np.querySelector('.np-sheet');
+    if (s && s.classList.contains('open')) s.classList.remove('open');
+    else { np.style.transition = 'transform .22s ease'; np.style.transform = 'translateX(100%)'; setTimeout(() => { $('npClose').click(); np.style.transition = ''; np.style.transform = ''; }, 230); }   // slide away, like the swipe-back
+    return true;
+  }
   if (M21.inDetail) { M21.back(); return true; }
   if (M21.tab !== 'home') { M21.go('home'); return true; }
   if (Date.now() - lastBack < 2000) return false;                  // second press within 2 s: let Android minimise the app
@@ -160,4 +165,8 @@ addFiles = async function (list, ...rest) {
   }
   if (changed) { paintFolders(); render(); }
 };
+
+/* build info (so you can tell at a glance whether the APK is the new one) */
+{ const native = !!(cap && cap.isNativePlatform && cap.isNativePlatform()), v = $q('#ver21');
+  if (v) v.textContent = `m0xplaylitz v2.2.1 · ${native ? `Android app · bridge ${window.M0xNative ? '✓' : '✗'} · scanner ${plug() ? '✓' : '✗'}` : 'Browser'}`; }
 })();
