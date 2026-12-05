@@ -1,0 +1,2 @@
+- Swipe from the left edge to close the full-screen player
+- Seek bar no longer triggers the system back gesture
