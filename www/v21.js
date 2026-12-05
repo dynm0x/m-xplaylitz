@@ -13,7 +13,7 @@ if (LS.getItem(P + 'theme') === null) document.body.classList.add('dark');      
 let lastDark = null;
 function syncTheme() {
   const d = document.body.classList.contains('dark'); if (d === lastDark) return; lastDark = d;
-  const c = d ? '#111b22' : '#e9edf2'; const m = $q('meta[name=theme-color]'); if (m) m.content = c;
+  const c = d ? '#1A1A1A' : '#F2F4F7'; const m = $q('meta[name=theme-color]'); if (m) m.content = c;
   document.documentElement.classList.toggle('dark21', d);
   try { window.M0xNative && M0xNative.setTheme(d, c); } catch { }
 }
@@ -23,7 +23,7 @@ new MutationObserver(syncTheme).observe(document.body, { attributes: true, attri
 const mainCol = $q('.main-column');
 const st = document.createElement('section'); st.id = 'settings21'; st.innerHTML = '<h2>Settings</h2>';
 ['.crossfade-card', '.tools-card', '.eq-card'].forEach(s => { const el = $q(s); if (el) st.appendChild(el); });
-st.insertAdjacentHTML('beforeend', `<div class="glass set21" style="padding:20px"><p class="eyebrow" style="margin:0">MORE</p><button id="set21look">Appearance, stats &amp; backup<small>Skins, glass blur, listening stats, Vault</small></button><button id="set21scan">Music Folder - Selective<small>Choose Music or Download subfolders</small></button><p>m0xplaylitz v2.1.0</p></div>`);
+st.insertAdjacentHTML('beforeend', `<div class="glass set21" style="padding:20px"><p class="eyebrow" style="margin:0">MORE</p><button id="set21look">Appearance, stats &amp; backup<small>Skins, glass blur, listening stats, Vault</small></button><button id="set21scan">Music folders<small>Scan a folder or rescan saved ones</small></button><p>m0xplaylitz v2.1.0</p></div>`);
 mainCol.appendChild(st);
 $('set21look').onclick = () => { const g = $q('.top-actions .icon-btn[title="Settings"]'); if (g) g.click(); };
 $('set21scan').onclick = () => $('addMusicBtn').click();
@@ -41,11 +41,10 @@ $q('.section-heading').before(sub);
 const hint = document.createElement('p'); hint.id = 'hint21'; hint.textContent = 'Type to search your library'; $('trackList').before(hint);
 
 /* ---------- Bottom bar + tab routing ---------- */
-const TAB_ORDER = ['home', 'search', 'playlist', 'settings'];
 const TABS = ['home', 'search', 'playlists', 'settings'];
 let tab21 = 'home', subV = 'all', busy = false;
 const bar = document.createElement('nav'); bar.className = 'bar21'; bar.setAttribute('aria-label', 'Main');
-bar.innerHTML = '<button data-t="home"><i>⌂</i><span>Home</span></button><button data-t="search" class="mid" aria-label="Search"><b>⌕</b><span>Search</span></button><button data-t="playlists"><i>▤</i><span>Playlists</span></button><button data-t="settings"><i>⚙</i><span>Settings</span></button>';
+bar.innerHTML = '<button data-t="home"><i>⌂</i><span>Home</span></button><button data-t="search"><i>⌕</i><span>Search</span></button><button data-t="playlists"><i>▤</i><span>Playlists</span></button><button data-t="settings"><i>⚙</i><span>Settings</span></button>';
 document.body.appendChild(bar);
 bar.onclick = e => { const b = e.target.closest('[data-t]'); if (b) go(b.dataset.t); };
 const setView = v => { const b = $q(`.tab[data-view="${v}"]`); if (b) b.click(); };
@@ -55,7 +54,7 @@ function go(t, o = {}) {
   TABS.forEach(x => document.body.classList.toggle('t21-' + x, x === t));
   bar.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   if (t !== 'search') $('searchInput').value = '';
-  setView(t === 'tracks' ? subV : 'all');
+  setView(t === 'home' ? subV : 'all');
   if (t === 'playlists') renderLib();
   if (t === 'search') setTimeout(() => $('searchInput').focus(), 120);
   scrollTo({ top: 0, behavior: o.force ? 'auto' : 'smooth' });
@@ -63,38 +62,29 @@ function go(t, o = {}) {
 sub.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; subV = b.dataset.v; visibleRows = 20; sub.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); setView(subV); };
 $('searchInput').addEventListener('input', () => document.body.classList.toggle('q21', !!$('searchInput').value.trim()));
 
-/* Gesture-safe horizontal navigation: never allow a tab swipe to escape to Android Home. */
-let sw = null;
+/* swipe left/right on the page to change tab: Home → Your tracks → Search → Playlists → Settings (clamped) */
+let sw = null, swiping = false;
 const shell = $q('.app-shell');
-const swipeTarget = document;
-document.addEventListener('touchstart', e => {
-  const t = e.touches[0];
-  sw = { x:t.clientX, y:t.clientY, t:Date.now(), ok:!e.target.closest('#fullPlayer215,input,select,textarea,button,.pick19,.q19,.pills21,.tools21,.sub21,.bs21,.bar21') };
-}, {passive:true});
-document.addEventListener('touchmove', e => {
-  if (!sw || !sw.ok) return;
-  const t=e.touches[0], dx=t.clientX-sw.x, dy=t.clientY-sw.y;
-  if (Math.abs(dx)>30 && Math.abs(dx)>Math.abs(dy)*1.5) e.preventDefault();
-}, {passive:false});
-document.addEventListener('touchend', e => {
-  if (!sw || !sw.ok) { sw=null; return; }
-  const t=e.changedTouches[0], dx=t.clientX-sw.x, dy=t.clientY-sw.y;
-  if (Math.abs(dx)>80 && Math.abs(dx)<500 && Math.abs(dx)>Math.abs(dy)*1.5 && Date.now()-sw.t<500) {
-    const i=TABS.indexOf(tab21)+(dx<0?1:-1); if(TABS[i]) go(TABS[i]);
-  }
-  sw=null;
-}, {passive:true});
-window.m0xGoTab = (t) => go(t === 'playlist' ? 'playlists' : t);
-window.m0xCurrentTab = () => tab21;
+shell.addEventListener('touchstart', e => { const t = e.touches[0]; swiping = false; sw = { x: t.clientX, y: t.clientY, t: Date.now(), ok: !e.target.closest('input,select,textarea,.pick19,.q19,.pills21,.tools21,.sub21,.lf21,.bs21') }; }, { passive: true });
+shell.addEventListener('touchmove', e => {
+  if (!sw || !sw.ok) return; const t = e.touches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+  if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy) * 1.5) { swiping = true; if (e.cancelable) e.preventDefault(); }   // tab swipe, not a scroll
+}, { passive: false });
+shell.addEventListener('touchend', e => {
+  if (!sw || !sw.ok || !swiping) { sw = null; return; } const dx = e.changedTouches[0].clientX - sw.x;
+  if (Math.abs(dx) > 80 && Date.now() - sw.t < 500) { const i = Math.max(0, Math.min(TABS.length - 1, TABS.indexOf(tab21) + (dx < 0 ? 1 : -1))); if (TABS[i] !== tab21) { go(TABS[i]); if (navigator.vibrate) navigator.vibrate(10); } }
+  sw = null; swiping = false;
+}, { passive: true });
+
 /* ---------- render hook: Home/list visibility, 20-at-a-time list, playlist picker, art thumbs ---------- */
 const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { visibleRows += 20; render(); } }, { rootMargin: '600px' });
 const _render = render;
 render = function () {
   _render();
   document.body.classList.toggle('q21', !!$('searchInput').value.trim());
-  if (home) home.hidden = !(tab21 === 'home' && tracks.length > 0 && !$('searchInput').value.trim());
+  if (home) home.hidden = !(tab21 === 'home' && subV === 'all' && tracks.length > 0 && !$('searchInput').value.trim());
   const more = $('more21'); if (more) io.observe(more);
-  $a('[data-playlist]').forEach(b => b.onclick = () => { const t = tracks[+b.dataset.playlist]; if (t) openAddToPlaylist(t.id); });
+  $a('[data-playlist]').forEach(b => b.onclick = () => { const t = tracks[+b.dataset.playlist]; if (t) pickPlaylist(t.id); });
   if (tab21 === 'playlists' && !$q('.bs21')) renderLib();
   thumbs();
 };
@@ -125,7 +115,6 @@ function actions(title, items) {
   const s = sheet21(`<h3>${esc(title)}</h3>` + items.map((it, i) => `<button class="opt" data-k="${i}">${it[0]}</button>`).join(''));
   s.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { s.remove(); items[+b.dataset.k][1](); } });
 }
-function openAddToPlaylist(trackId) { return pickPlaylist(trackId); }
 function pickPlaylist(trackId) {
   const names = Object.keys(playlists);
   const s = sheet21(`<h3>Add to playlist</h3><button class="opt" data-n="__new">＋ New playlist</button>` + names.map(n => `<button class="opt" data-n="${esc(n)}">▤ ${esc(n)} <small style="opacity:.55;margin-left:auto">${playlists[n].includes(trackId) ? '✓ added' : playlists[n].length}</small></button>`).join(''));
@@ -188,7 +177,7 @@ function createPl() {
 function dTracks() {
   if (!detail) return [];
   if (detail.kind === 'playlist') return (playlists[detail.name] || []).map(T).filter(Boolean);
-  if (detail.kind === 'local') return tracks.slice();
+  if (detail.kind === 'local') return tracks.filter(t => !window.folderFilter21 || window.folderFilter21(t));
   return tracks.filter(t => albumOf(t) === detail.name);
 }
 function renderDetail() {
@@ -198,9 +187,9 @@ function renderDetail() {
 <h1 class="dname">${esc(detail.name)}</h1>
 <div class="down"><span class="av">${esc(owner().charAt(0).toUpperCase())}</span><b>${esc(owner())}</b></div>
 <div class="dmeta">${total ? dur(total) + ' • ' : ''}${list.length} song${list.length === 1 ? '' : 's'}</div>
-<div class="dact">${isPl ? '<button class="addm21" data-a="add"><i>+</i> Add music</button>' : '<span></span>'}<div class="dplay"><button class="shuf21 ${shuf ? 'on' : ''}" data-a="shuf" aria-label="Shuffle">⤨</button><button class="play21" data-a="play" aria-label="Play">▶</button></div></div>
+<div class="dact">${isPl ? '<button class="addm21" data-a="add"><i>+</i> Add music</button>' : detail.kind === 'local' && window.localTabs21 ? window.localTabs21() : '<span></span>'}<div class="dplay"><button class="shuf21 ${shuf ? 'on' : ''}" data-a="shuf" aria-label="Shuffle">⤨</button><button class="play21" data-a="play" aria-label="Play">▶</button></div></div>
 ${isPl ? `<div class="tools21"><button data-a="add">+ Add</button><button data-a="edit">${editMode ? '✓ Done' : '☰ Edit'}</button><button data-a="sort">⇅ Sort</button><button data-a="rename">✎ Name &amp; details</button><button data-a="more">⋮ More</button></div>` : ''}
-<div class="dsongs">${list.length ? list.map((t, i) => `<div class="srow ${cur && cur.id === t.id ? 'playing' : ''}" data-id="${esc(t.id)}"><div class="cv">${cover([t])}</div><div class="i"><b>${esc(t.title)}</b><span><i class="dl" style="font-style:normal">↓</i> ${esc(t.artist || 'Unknown artist')}</span>${detail.kind === 'local' && t.filePath ? `<small class="folder-path215">${esc(t.filePath.split('/').slice(-2,-1)[0] || 'Local files')}</small>` : ''}</div>${editMode && isPl ? `<button data-s="up" data-i="${i}">↑</button><button data-s="dn" data-i="${i}">↓</button><button data-s="rm" data-i="${i}">−</button>` : '<button data-s="menu" aria-label="More">⋮</button>'}</div>`).join('') : '<p class="subtle" style="text-align:center;padding:30px 0">No songs yet.' + (isPl ? ' Tap “Add music”.' : '') + '</p>'}</div>`;
+<div class="dsongs">${list.length ? list.map((t, i) => `<div class="srow ${cur && cur.id === t.id ? 'playing' : ''}" data-id="${esc(t.id)}"><div class="cv">${cover([t])}</div><div class="i"><b>${esc(t.title)}</b><span><i class="dl" style="font-style:normal">↓</i> ${esc(t.artist || 'Unknown artist')}${detail.kind === 'local' && t.folder ? ' • 📁 ' + esc(window.folderLabel21(t.folder)) : ''}</span></div>${editMode && isPl ? `<button data-s="up" data-i="${i}">↑</button><button data-s="dn" data-i="${i}">↓</button><button data-s="rm" data-i="${i}">−</button>` : '<button data-s="menu" aria-label="More">⋮</button>'}</div>`).join('') : '<p class="subtle" style="text-align:center;padding:30px 0">No songs yet.' + (isPl ? ' Tap “Add music”.' : '') + '</p>'}</div>`;
 }
 function playList(ids, start) {
   const all = ids.map(id => tracks.findIndex(t => t.id === id)).filter(i => i >= 0); if (!all.length) return toast('Nothing to play yet');
@@ -212,7 +201,7 @@ function playList(ids, start) {
 }
 const savePl = n => { savePlaylists(); touch(n); renderDetail(); };
 det.onclick = e => {
-  const b = e.target.closest('button,.srow'); if (!b) return; const a = b.dataset.a, n = detail.name, ids = playlists[n];
+  const b = e.target.closest('button,.srow'); if (!b) return; if (b.dataset.lf !== undefined) return window.selectLocalFilter21(b.dataset.lf); const a = b.dataset.a, n = detail.name, ids = playlists[n];
   if (a === 'back') { detail = null; editMode = false; return renderLib(); }
   if (a === 'play') return playList(dTracks().map(t => t.id));
   if (a === 'shuf') { shuf = !shuf; return renderDetail(); }
@@ -290,7 +279,7 @@ function peekText() {
 new MutationObserver(peekText).observe($('npPanel'), { childList: true });
 new MutationObserver(() => { if (np.classList.contains('open')) { syncMode(); setSheet(false); peekText(); } }).observe(np, { attributes: true, attributeFilter: ['class'] });
 const _updNow = updateNow; updateNow = function () { _updNow(); peekText(); };
-addB.onclick = () => { const t = tracks[currentIndex]; if (t) openAddToPlaylist(t.id); };
+addB.onclick = () => { const t = tracks[currentIndex]; if (t) pickPlaylist(t.id); };
 const openTab = t => { const b = np.querySelector(`.np-tabs [data-t="${t}"]`); if (b) b.click(); setSheet(true); };
 more.onclick = () => actions('Now playing', [['▤ Add to playlist', () => addB.click()], ['🖼 Change cover art', () => $('addCoverBtn').click()], ['♪ Lyrics', () => openTab('lyrics')], ['☰ Queue', () => openTab('queue')], ['⚙ Tools (A-B loop, visualizer…)', () => openTab('tools')]]);
 let g = null;
@@ -298,8 +287,7 @@ np.addEventListener('touchstart', e => { const t = e.touches[0]; g = { x: t.clie
 np.addEventListener('touchend', e => {
   if (!g || g.skip) { g = null; return; } const t = e.changedTouches[0], dx = t.clientX - g.x, dy = t.clientY - g.y, open = sheet.classList.contains('open');
   if (g.inSheet) { if (open && dy > 70 && (g.head || $('npPanel').scrollTop <= 0)) setSheet(false); else if (!open && dy < -30) setSheet(true); }
-  else if (Math.abs(dx) > 80 && Math.abs(dy) < 60) { dx < 0 ? next() : previous(); }
-  else if (dy > 100 && Math.abs(dx) < 80) { open ? setSheet(false) : $('npClose').click(); }
+  else if (dy > 150 && Math.abs(dx) < 100) { open ? setSheet(false) : $('npClose').click(); }
   else if (dy < -80 && Math.abs(dx) < 80) setSheet(true);
   g = null;
 }, { passive: true });
@@ -315,5 +303,6 @@ function tick(now) {
 }
 requestAnimationFrame(tick);
 
+window.M21 = { go: t => go(t, { force: true }), open: (kind, name) => { detail = { kind, name }; editMode = false; renderLib(); }, redraw: () => { if (detail) renderLib(); }, pick: pickPlaylist, actions, get tab() { return tab21; }, get inDetail() { return !!detail; }, back: () => { detail = null; renderLib(); } };
 go('home', { force: true });
 })();
