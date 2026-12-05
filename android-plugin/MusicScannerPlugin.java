@@ -2,7 +2,10 @@ package com.dynm0x.m0xplaylitz;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.ContentResolver;
 import android.content.Intent;
+import android.media.MediaMetadataRetriever;
+import java.util.ArrayDeque;
 import android.provider.DocumentsContract;
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.annotation.ActivityCallback;
@@ -208,15 +211,83 @@ public class MusicScannerPlugin extends Plugin {
             call.reject("No folder chosen.");
             return;
         }
-        Uri tree = result.getData().getData();
+        final Uri tree = result.getData().getData();
         try { // remember the folder across restarts
             getContext().getContentResolver().takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION);
         } catch (Exception ignored) { }
         String id = DocumentsContract.getTreeDocumentId(tree);          // e.g. "primary:Music/Slp"
-        String rel = id.contains(":") ? id.substring(id.indexOf(':') + 1) : "";
-        JSObject out = new JSObject();
-        out.put("uri", tree.toString());
-        out.put("path", rel);
-        call.resolve(out);
+        final String rel = id.contains(":") ? id.substring(id.indexOf(':') + 1) : "";
+        // Read the chosen folder directly (no dependence on MediaStore having indexed the files) on a worker thread.
+        new Thread(() -> {
+            try {
+                JSObject out = new JSObject();
+                out.put("uri", tree.toString());
+                out.put("path", rel);
+                out.put("tracks", scanTree(tree, rel));
+                call.resolve(out);
+            } catch (Exception e) {
+                call.reject("Could not read that folder: " + e.getMessage());
+            }
+        }).start();
+    }
+
+    private static boolean isAudio(String name, String mime) {
+        if (mime != null && mime.startsWith("audio/")) return true;
+        return name != null && name.toLowerCase().matches(".*\\.(mp3|m4a|aac|wav|flac|ogg|oga|opus)$");
+    }
+
+    /** Walks the picked folder (and sub-folders) through the Storage Access Framework and returns the songs in it. */
+    private JSArray scanTree(Uri tree, String rootRel) {
+        ContentResolver cr = getContext().getContentResolver();
+        JSArray out = new JSArray();
+        ArrayDeque<String[]> stack = new ArrayDeque<>();
+        stack.push(new String[] { DocumentsContract.getTreeDocumentId(tree), rootRel });
+        MediaMetadataRetriever mmr = new MediaMetadataRetriever();
+        int count = 0;
+        while (!stack.isEmpty() && count < 3000) {
+            String[] cur = stack.pop();
+            Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, cur[0]);
+            try (Cursor c = cr.query(children, new String[] {
+                DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                DocumentsContract.Document.COLUMN_MIME_TYPE, DocumentsContract.Document.COLUMN_SIZE,
+                DocumentsContract.Document.COLUMN_LAST_MODIFIED }, null, null, null)) {
+                if (c == null) continue;
+                while (c.moveToNext() && count < 3000) {
+                    String docId = c.getString(0), name = c.getString(1), mime = c.getString(2);
+                    if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) {
+                        stack.push(new String[] { docId, cur[1].isEmpty() ? name : cur[1] + "/" + name });
+                        continue;
+                    }
+                    if (!isAudio(name, mime)) continue;
+                    Uri doc = DocumentsContract.buildDocumentUriUsingTree(tree, docId);
+                    String title = null, artist = null, album = null; double dur = 0;
+                    try {
+                        mmr.setDataSource(getContext(), doc);
+                        title = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE);
+                        artist = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST);
+                        album = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUM);
+                        String d = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
+                        if (d != null) dur = Long.parseLong(d) / 1000.0;
+                    } catch (Exception ignored) { }
+                    if (title == null || title.trim().isEmpty()) title = name == null ? "" : name.replaceAll("\\.[^.]+$", "");
+                    JSObject item = new JSObject();
+                    item.put("id", 5000000000L + (docId.hashCode() & 0x7fffffffL));   // never collides with MediaStore ids
+                    item.put("uri", doc.toString());
+                    item.put("name", name);
+                    item.put("title", title);
+                    item.put("artist", artist == null || "<unknown>".equals(artist) ? "" : artist);
+                    item.put("album", album == null ? "" : album);
+                    item.put("duration", dur);
+                    item.put("size", c.getLong(3));
+                    item.put("added", c.getLong(4) / 1000);
+                    item.put("mime", mime);
+                    item.put("folder", cur[1]);
+                    out.put(item);
+                    count++;
+                }
+            } catch (Exception ignored) { }
+        }
+        try { mmr.release(); } catch (Exception ignored) { }
+        return out;
     }
 }

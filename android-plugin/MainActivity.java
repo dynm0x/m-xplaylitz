@@ -20,14 +20,19 @@ import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.getcapacitor.BridgeActivity;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * v2.1: edge-to-edge (no black bars), ~90 Hz refresh, hardware-layer WebView,
  * and a tiny bridge so the web UI knows the status-bar / nav-bar / keyboard heights.
  */
 public class MainActivity extends BridgeActivity {
-    private int insetTop = 0, insetBottom = 0, insetKb = 0;
+    private int insetTop = 0, insetBottom = 0, insetKb = 0, lastW = 0, lastH = 0;
+    private float dens = 1f;
+    private boolean playerOpen = false;
+    private Rect seekRect = null;   // seek bar of the full-screen player: the system back swipe must not steal it
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -54,6 +59,12 @@ public class MainActivity extends BridgeActivity {
             web.setLayerType(View.LAYER_TYPE_HARDWARE, null);
             web.addJavascriptInterface(new Object() {
                 @JavascriptInterface public String insets() { return insetTop + "," + insetBottom + "," + insetKb; }
+                @JavascriptInterface public void setSeekExclusion(final int l, final int t, final int r, final int b) {
+                    runOnUiThread(() -> { seekRect = (r > l && b > t) ? new Rect(l, t, r, b) : null; if (web != null) applyExclusions(web); });
+                }
+                @JavascriptInterface public void setPlayerOpen(final boolean open) {
+                    runOnUiThread(() -> { playerOpen = open; if (web != null) applyExclusions(web); });
+                }
                 @JavascriptInterface public void updateStatusBar(final boolean isLight) {
                     runOnUiThread(() -> {
                         WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
@@ -66,6 +77,7 @@ public class MainActivity extends BridgeActivity {
                 }
             }, "M0xNative");
             final float density = getResources().getDisplayMetrics().density;
+            dens = density;
             ViewCompat.setOnApplyWindowInsetsListener(web, (v, insets) -> {
                 Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
                 Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
@@ -80,13 +92,7 @@ public class MainActivity extends BridgeActivity {
             ViewCompat.requestApplyInsets(web);
 
             // Keep the system back/edge gestures off the app's own swipe areas (Android caps this at 200dp per edge)
-            web.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-                int w2 = r - l, h2 = b - t, edge = Math.round(40 * density), band = Math.round(80 * density), bottom = Math.round(100 * density);
-                ViewCompat.setSystemGestureExclusionRects(v, Arrays.asList(
-                    new Rect(0, h2 / 2 - band / 2, edge, h2 / 2 + band / 2),
-                    new Rect(w2 - edge, h2 / 2 - band / 2, w2, h2 / 2 + band / 2),
-                    new Rect(0, h2 - bottom, w2, h2)));
-            });
+            web.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> { lastW = r - l; lastH = b - t; applyExclusions(v); });
 
             // Back never exits by surprise: the page decides (close sheet/player, go Home, "press again to exit")
             getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -104,6 +110,26 @@ public class MainActivity extends BridgeActivity {
     public void onResume() {
         super.onResume();
         boostRefreshRate();
+    }
+
+    /** Edge strips + bottom bar + (when the player is open) the seek bar are app gestures, not system back/home gestures. */
+    private void applyExclusions(View v) {
+        if (lastW == 0) return;
+        int edge = Math.round(40 * dens), band = Math.round(80 * dens), bottom = Math.round(100 * dens);
+        if (playerOpen) {   // full-screen player: the whole left edge belongs to the swipe-back drag (200dp is the system limit)
+            int strip = Math.round(150 * dens), wide = Math.round(56 * dens);
+            List<Rect> p = new ArrayList<>();
+            p.add(new Rect(0, lastH / 2 - strip / 2, wide, lastH / 2 + strip / 2));
+            if (seekRect != null) p.add(seekRect);
+            ViewCompat.setSystemGestureExclusionRects(v, p);
+            return;
+        }
+        List<Rect> rects = new ArrayList<>(Arrays.asList(
+            new Rect(0, lastH / 2 - band / 2, edge, lastH / 2 + band / 2),
+            new Rect(lastW - edge, lastH / 2 - band / 2, lastW, lastH / 2 + band / 2),
+            new Rect(0, lastH - bottom, lastW, lastH)));
+        if (seekRect != null) rects.add(seekRect);
+        ViewCompat.setSystemGestureExclusionRects(v, rects);
     }
 
     private void applyTheme(boolean dark, String color) {
