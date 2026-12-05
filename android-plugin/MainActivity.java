@@ -1,6 +1,7 @@
 package com.dynm0x.m0xplaylitz;
 
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Display;
@@ -10,6 +11,7 @@ import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -17,6 +19,8 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.getcapacitor.BridgeActivity;
+
+import java.util.Arrays;
 
 /**
  * v2.1: edge-to-edge (no black bars), ~90 Hz refresh, hardware-layer WebView,
@@ -38,13 +42,25 @@ public class MainActivity extends BridgeActivity {
             w.setStatusBarContrastEnforced(false);
             w.setNavigationBarContrastEnforced(false);
         }
-        applyTheme(true, "#111b22");                               // the web app switches it right after load
+        if (Build.VERSION.SDK_INT >= 28) {                          // draw into the notch area
+            WindowManager.LayoutParams lp0 = w.getAttributes();
+            lp0.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            w.setAttributes(lp0);
+        }
+        applyTheme(true, "#1A1A1A");                               // the web app switches it right after load
 
         WebView web = getBridge() != null ? getBridge().getWebView() : null;
         if (web != null) {
             web.setLayerType(View.LAYER_TYPE_HARDWARE, null);
             web.addJavascriptInterface(new Object() {
                 @JavascriptInterface public String insets() { return insetTop + "," + insetBottom + "," + insetKb; }
+                @JavascriptInterface public void updateStatusBar(final boolean isLight) {
+                    runOnUiThread(() -> {
+                        WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+                        c.setAppearanceLightStatusBars(isLight);
+                        c.setAppearanceLightNavigationBars(isLight);
+                    });
+                }
                 @JavascriptInterface public void setTheme(final boolean dark, final String color) {
                     runOnUiThread(() -> applyTheme(dark, color));
                 }
@@ -62,6 +78,24 @@ public class MainActivity extends BridgeActivity {
                 return insets;
             });
             ViewCompat.requestApplyInsets(web);
+
+            // Keep the system back/edge gestures off the app's own swipe areas (Android caps this at 200dp per edge)
+            web.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                int w2 = r - l, h2 = b - t, edge = Math.round(40 * density), band = Math.round(80 * density), bottom = Math.round(100 * density);
+                ViewCompat.setSystemGestureExclusionRects(v, Arrays.asList(
+                    new Rect(0, h2 / 2 - band / 2, edge, h2 / 2 + band / 2),
+                    new Rect(w2 - edge, h2 / 2 - band / 2, w2, h2 / 2 + band / 2),
+                    new Rect(0, h2 - bottom, w2, h2)));
+            });
+
+            // Back never exits by surprise: the page decides (close sheet/player, go Home, "press again to exit")
+            getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                @Override public void handleOnBackPressed() {
+                    web.evaluateJavascript("(window.handleAppBack?handleAppBack():false)", value -> {
+                        if (!"true".equals(value)) moveTaskToBack(true);   // minimise; music keeps playing
+                    });
+                }
+            });
         }
         boostRefreshRate();
     }
@@ -74,7 +108,7 @@ public class MainActivity extends BridgeActivity {
 
     private void applyTheme(boolean dark, String color) {
         int c;
-        try { c = Color.parseColor(color); } catch (Exception e) { c = dark ? 0xFF111B22 : 0xFFE9EDF2; }
+        try { c = Color.parseColor(color); } catch (Exception e) { c = dark ? 0xFF1A1A1A : 0xFFF2F4F7; }
         Window w = getWindow();
         w.getDecorView().setBackgroundColor(c);                    // same colour as the app: no black behind the bars
         WindowInsetsControllerCompat ctl = WindowCompat.getInsetsController(w, w.getDecorView());
