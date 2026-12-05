@@ -1,8 +1,0 @@
-#!/usr/bin/env bash
-# Keeps www/ (Android bundle) identical to the root web files.
-set -e
-cd "$(dirname "$0")/.."
-mkdir -p www
-cp index.html app.js v18.js styles.css v18.css manifest.webmanifest www/
-rm -rf www/icons && cp -r icons www/icons
-echo "www/ synced"
