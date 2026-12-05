@@ -62,7 +62,7 @@ function go(t, o = {}) {
 sub.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; subV = b.dataset.v; visibleRows = 20; sub.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); setView(subV); };
 $('searchInput').addEventListener('input', () => document.body.classList.toggle('q21', !!$('searchInput').value.trim()));
 
-/* swipe left/right on the page to change tab: Home → Your tracks → Search → Playlists → Settings (clamped) */
+/* swipe left/right on the page to change tab: Home → Search → Playlists → Settings (clamped) */
 let sw = null, swiping = false;
 const shell = $q('.app-shell');
 shell.addEventListener('touchstart', e => { const t = e.touches[0]; swiping = false; sw = { x: t.clientX, y: t.clientY, t: Date.now(), ok: !e.target.closest('input,select,textarea,.pick19,.q19,.pills21,.tools21,.sub21,.lf21,.bs21') }; }, { passive: true });
@@ -277,14 +277,25 @@ function peekText() {
   $('npPk').textContent = txt;
 }
 new MutationObserver(peekText).observe($('npPanel'), { childList: true });
-new MutationObserver(() => { if (np.classList.contains('open')) { syncMode(); setSheet(false); peekText(); } }).observe(np, { attributes: true, attributeFilter: ['class'] });
+const seekGuard = () => { try { if (!window.M0xNative) return; const open = np.classList.contains('open'), r = $('npSeek').getBoundingClientRect(), d = devicePixelRatio || 1, pad = 16;
+  M0xNative.setSeekExclusion(open ? Math.round((r.left - pad) * d) : 0, open ? Math.round((r.top - pad) * d) : 0, open ? Math.round((r.right + pad) * d) : 0, open ? Math.round((r.bottom + pad) * d) : 0); } catch { } };
+new MutationObserver(() => { if (np.classList.contains('open')) { syncMode(); setSheet(false); peekText(); } setTimeout(seekGuard, 400); }).observe(np, { attributes: true, attributeFilter: ['class'] });
 const _updNow = updateNow; updateNow = function () { _updNow(); peekText(); };
 addB.onclick = () => { const t = tracks[currentIndex]; if (t) pickPlaylist(t.id); };
 const openTab = t => { const b = np.querySelector(`.np-tabs [data-t="${t}"]`); if (b) b.click(); setSheet(true); };
 more.onclick = () => actions('Now playing', [['▤ Add to playlist', () => addB.click()], ['🖼 Change cover art', () => $('addCoverBtn').click()], ['♪ Lyrics', () => openTab('lyrics')], ['☰ Queue', () => openTab('queue')], ['⚙ Tools (A-B loop, visualizer…)', () => openTab('tools')]]);
 let g = null;
-np.addEventListener('touchstart', e => { const t = e.touches[0]; g = { x: t.clientX, y: t.clientY, inSheet: !!e.target.closest('.np-sheet'), head: !!e.target.closest('.np-peek,.np-tabs'), skip: !!e.target.closest('input[type=range],canvas,.bs21') }; }, { passive: true });
+np.addEventListener('touchstart', e => { const t = e.touches[0]; g = { edge: t.clientX <= 32, x: t.clientX, y: t.clientY, inSheet: !!e.target.closest('.np-sheet'), head: !!e.target.closest('.np-peek,.np-tabs'), skip: !!e.target.closest('input[type=range],canvas,.bs21') }; }, { passive: true });
+np.addEventListener('touchmove', e => {                      // swipe-back: drag from the left edge
+  if (!g || g.skip || !g.edge) return; const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+  if (!g.drag && dx > 10 && dx > Math.abs(dy) * 1.2) g.drag = true;
+  if (g.drag) { if (e.cancelable) e.preventDefault(); g.dx = Math.max(0, dx); np.style.transition = 'none'; np.style.transform = `translateX(${g.dx}px)`; }
+}, { passive: false });
 np.addEventListener('touchend', e => {
+  if (g && g.drag) {
+    const w = innerWidth, done = g.dx > w * 0.35; g = null; np.style.transition = 'transform .25s ease'; np.style.transform = done ? `translateX(${w}px)` : '';
+    setTimeout(() => { if (done) $('npClose').click(); np.style.transition = ''; np.style.transform = ''; }, 260); return;
+  }
   if (!g || g.skip) { g = null; return; } const t = e.changedTouches[0], dx = t.clientX - g.x, dy = t.clientY - g.y, open = sheet.classList.contains('open');
   if (g.inSheet) { if (open && dy > 70 && (g.head || $('npPanel').scrollTop <= 0)) setSheet(false); else if (!open && dy < -30) setSheet(true); }
   else if (dy > 150 && Math.abs(dx) < 100) { open ? setSheet(false) : $('npClose').click(); }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.9
+- **"Use this folder" now works and scans:** the chosen folder (and its sub-folders) is read directly through Android's folder access, so songs show up even if Android hasn't indexed them yet. Title, artist, album and length come from the files. Any folder is accepted (Music, moxplaylitz-music, SD card), not only Music/Download.
+
+## 2.1.8
+- **Swipe-back player:** swipe from the left edge of the full-screen player and the whole screen follows your finger; past 35% of the width it closes, otherwise it springs back. The seek bar is excluded from the system back gesture on Android.
+- The last "Your tracks" labels are gone (the list is simply "Library" on Home).
+
 ## 2.1.7
 - Bottom bar is now Home | Search | Playlists | Settings. The "Your tracks" tab and the raised white Search circle are gone; Search is a normal tab.
 - Your tracks (All / Favorites / Recently played, Library order, count) now sits at the bottom of Home.

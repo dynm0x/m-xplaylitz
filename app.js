@@ -281,7 +281,7 @@ async function addFiles(fileList, fromMusicFolder = false) {
     }
   }
   tracks = (await dbGetAll()).sort((a, b) => (a.added || 0) - (b.added || 0));
-  $('sectionTitle').textContent = 'Your tracks';
+  $('sectionTitle').textContent = 'Library';
   render();
   $('filePicker').value = '';
   $('folderPicker').value = '';
@@ -679,7 +679,7 @@ async function addNativeTracks(list, prune = true) {
   tracks = (await dbGetAll()).sort((a, b) => (a.added || 0) - (b.added || 0));
   currentIndex = playingId ? tracks.findIndex(t => t.id === playingId) : -1;
   queue = [];
-  $('sectionTitle').textContent = 'Your tracks';
+  $('sectionTitle').textContent = 'Library';
   render();
 }
 

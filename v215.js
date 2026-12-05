@@ -81,11 +81,13 @@ async function pickNativeFolder() {
   const p = plug(); if (!p || !p.pickFolder) return false;
   if (!confirm('Choose a folder inside Music.\n\nTip: tap “Music”, then “Use this folder”.\nTo make a new one: Create new folder › moxplaylitz-music › Use this folder.\n\n(Android blocks the top-level storage and Download folders.)')) return true;
   try {
+    toast('Choose a folder…');
     const r = await p.pickFolder(), path = norm(r && r.path);
-    if (!path || path === 'Download' || path.split('/')[0] !== 'Music' && path.split('/')[0] !== 'Download') return alert('Please pick Music or a folder inside it.'), true;
-    const res = await p.scan({ folder: path }), l = (res && res.tracks) || [];
-    if (!l.length) return alert(`No songs found in “${label(path)}”. Copy some songs in, then try again.`), true;
-    await addNativeTracks(l, false); nativeDirs = null; await selectFolder(path);
+    if (!path) return alert('That is the top-level storage folder, which Android doesn\'t allow.\n\nPick Music, or Create new folder › moxplaylitz-music, then “Use this folder”.'), true;
+    let l = (r && r.tracks) || [];
+    if (!l.length) { try { const res = await p.scan({ folder: path }); l = (res && res.tracks) || []; } catch { } }   // fallback: Android's media index
+    if (!l.length) return alert(`No songs found in “${label(path)}”.\n\nCopy some mp3 files into that folder, then pick it again.`), true;
+    await addNativeTracks(l, false); nativeDirs = null; toast(`${l.length} songs added from ${label(path)}`); await selectFolder(path);
   } catch (er) { if (!/No folder chosen/i.test(String((er && er.message) || er))) alert(`Couldn't use that folder: ${(er && er.message) || er}`); }
   return true;
 }
@@ -93,7 +95,7 @@ async function pickNativeFolder() {
 const _click = HTMLInputElement.prototype.click;
 HTMLInputElement.prototype.click = function () { if (this.id === 'folderPicker' && plug() && plug().pickFolder) { pickNativeFolder(); return; } return _click.apply(this, arguments); };
 
-/* ---------- Your tracks rows: ▶ + ☰ ♡ ✕  (+ = add to playlist, ☰ = menu; no "already in playlist" popup) ---------- */
+/* ---------- Track rows: ▶ + ☰ ♡ ✕  (+ = add to playlist, ☰ = menu; no "already in playlist" popup) ---------- */
 const _render = render;
 render = function () {
   _render();
