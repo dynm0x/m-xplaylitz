@@ -1,9 +1,0 @@
-site_name: m0xplaylitz
-site_description: Offline liquid-glass music player
-nav:
-  - Home: index.md
-  - Scanning music folders: folder-scan.md
-  - Building the Android app: building.md
-theme:
-  name: material
-  palette: { scheme: slate }
