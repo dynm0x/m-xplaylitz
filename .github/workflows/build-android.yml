@@ -6,6 +6,11 @@ on:
     branches: [ main ]
     paths:
       - 'www/**'
+      - 'index.html'
+      - '*.js'
+      - '*.css'
+      - 'scripts/**'
+      - 'icons/**'
       - 'android-plugin/**'
       - 'package.json'
       - 'capacitor.config.json'
@@ -35,6 +40,9 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Sync web files into www
+        run: bash scripts/sync-www.sh
+
       - name: Install Capacitor dependencies
         run: npm install
 
@@ -53,9 +61,8 @@ jobs:
       - name: Add app icon
         run: |
           RES=android/app/src/main/res
-          find "$RES" -name 'ic_launcher*' -delete
-          cp -r android-plugin/res/. "$RES/"
-          # v2.1.7: transparent system bars, no forced contrast, draw into the cutout; portrait splash replaces the stock one
+          bash scripts/install-icons.sh "$RES"
+          # v2.2.1: transparent system bars, no forced contrast, draw into the cutout; portrait splash replaces the stock one
           sed -i '/name="AppTheme.NoActionBar"/,/<\/style>/ s#</style>#    <item name="android:statusBarColor">@android:color/transparent</item>\n    <item name="android:navigationBarColor">@android:color/transparent</item>\n    <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>\n    <item name="android:enforceStatusBarContrast">false</item>\n    <item name="android:enforceNavigationBarContrast">false</item>\n</style>#' "$RES/values/styles.xml"
           find "$RES" -path '*drawable-*' -name 'splash.png' -delete
           test -f "$RES/mipmap-xxxhdpi/ic_launcher_foreground.png"
@@ -73,6 +80,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: m0xplaylitz-v2.1.7-android-debug
+          name: m0xplaylitz-v2.2.1-android-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
