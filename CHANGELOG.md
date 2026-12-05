@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.1.6
+- **Folder picker fix:** every "pick a folder" button in the Android app now opens the native picker inside Music, where **Use this folder** is enabled, instead of the old root-level picker that showed "Can't use this folder". Music and moxplaylitz-music are created if missing.
+
 ## 2.1.5
 - **Selective music folders:** Settings → "Music Folder — Selective" (Current Folder, Find Local Folder, radio list with name / path / count / ✓). Choosing a folder saves it and opens Local Files filtered to it.
 - **Local Files filter tabs** ("Name • Count", All first) sit in the Shuffle + Play row; the active tab scrolls to the centre; each song shows 📁 folder under the artist.

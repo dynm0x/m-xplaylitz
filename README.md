@@ -85,7 +85,7 @@ Settings → Pages → Source: **GitHub Actions**. The *Deploy GitHub Pages* wor
 The `www/` folder is the Android web bundle. After editing root files run `./scripts/sync-www.sh` (CI also does this on release).
 1. Push everything to the `main` branch.
 2. Open **Actions → Build m0xplaylitz Android APK → Run workflow**.
-3. Download the `m0xplaylitz-v2.1.5-android-debug` artifact and unzip it to get `app-debug.apk`.
+3. Download the `m0xplaylitz-v2.1.6-android-debug` artifact and unzip it to get `app-debug.apk`.
 
 The workflow generates the Android wrapper with Capacitor during CI, installs the app icon from `android-plugin/res/` and adds the music scanner from `android-plugin/` (plus the audio permission). The output is a **debug APK**, not a signed Play Store release.
 
@@ -102,7 +102,7 @@ MIT
 
 ## Releasing
 ```bash
-git tag v2.1.5 && git push --tags   # builds the APK and attaches it to a GitHub Release
+git tag v2.1.6 && git push --tags   # builds the APK and attaches it to a GitHub Release
 ```
 
 ## Not included

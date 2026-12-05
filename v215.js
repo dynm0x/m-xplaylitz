@@ -72,18 +72,26 @@ card.addEventListener('click', async e => {
     const p = plug(); if (!p) return $('folderPicker').click();
     try { const r = await p.scan({ all: true }); const l = (r && r.tracks) || []; if (!l.length) return alert('No music found on this phone.'); await addNativeTracks(l, true); nativeDirs = null; paintFolders(); toast(`${l.length} songs found`); } catch (er) { alert(`Couldn't read your music: ${(er && er.message) || er}`); }
   }
-  if (b.id === 'pickFolderBtn') {
-    const p = plug(); if (!p || !p.pickFolder) return $('folderPicker').click();
-    if (!confirm('Android doesn\'t allow the top-level storage folder.\n\nPick:  Music › Create New Folder › moxplaylitz-music › Use This Folder\n\n(or choose an existing folder inside Music).')) return;
-    try {
-      const r = await p.pickFolder(), path = norm(r && r.path);
-      if (!path || path === 'Download') return alert('That folder can\'t be used.\n\nPick Music › Create New Folder › moxplaylitz-music › Use This Folder.');
-      const res = await p.scan({ folder: path }), l = (res && res.tracks) || [];
-      if (!l.length) return alert(`No songs found in “${label(path)}”. Copy some songs in, then try again.`);
-      await addNativeTracks(l, false); nativeDirs = null; await selectFolder(path);
-    } catch (er) { if (!/No folder chosen/i.test(String(er && er.message || er))) alert(`Couldn't use that folder: ${(er && er.message) || er}`); }
-  }
+  if (b.id === 'pickFolderBtn') pickNativeFolder();
 });
+
+
+/* The Android folder picker must START INSIDE Music: at the storage root "Use this folder" is greyed out ("Can't use this folder"). */
+async function pickNativeFolder() {
+  const p = plug(); if (!p || !p.pickFolder) return false;
+  if (!confirm('Choose a folder inside Music.\n\nTip: tap “Music”, then “Use this folder”.\nTo make a new one: Create new folder › moxplaylitz-music › Use this folder.\n\n(Android blocks the top-level storage and Download folders.)')) return true;
+  try {
+    const r = await p.pickFolder(), path = norm(r && r.path);
+    if (!path || path === 'Download' || path.split('/')[0] !== 'Music' && path.split('/')[0] !== 'Download') return alert('Please pick Music or a folder inside it.'), true;
+    const res = await p.scan({ folder: path }), l = (res && res.tracks) || [];
+    if (!l.length) return alert(`No songs found in “${label(path)}”. Copy some songs in, then try again.`), true;
+    await addNativeTracks(l, false); nativeDirs = null; await selectFolder(path);
+  } catch (er) { if (!/No folder chosen/i.test(String((er && er.message) || er))) alert(`Couldn't use that folder: ${(er && er.message) || er}`); }
+  return true;
+}
+// every old "pick a folder" button ends in $('folderPicker').click(): in the Android app send it to the native picker instead
+const _click = HTMLInputElement.prototype.click;
+HTMLInputElement.prototype.click = function () { if (this.id === 'folderPicker' && plug() && plug().pickFolder) { pickNativeFolder(); return; } return _click.apply(this, arguments); };
 
 /* ---------- Your tracks rows: ▶ + ☰ ♡ ✕  (+ = add to playlist, ☰ = menu; no "already in playlist" popup) ---------- */
 const _render = render;
