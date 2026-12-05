@@ -1,14 +1,14 @@
 # Changelog
 
 ## 2.1.5
-- Four-item bottom navigation and gesture routing.
-- Transparent Android status/navigation bars with status icon mode bridge.
-- Selective Music and Download subfolder scanner.
-- Full-screen player overlay and glass-vinyl intro.
-- Dual-deck crossfade check loop and exponential fade-in.
-- Kotlin Android activity and MediaStore plugin.
-
-# Changelog
+- **Selective music folders:** Settings → "Music Folder — Selective" (Current Folder, Find Local Folder, radio list with name / path / count / ✓). Choosing a folder saves it and opens Local Files filtered to it.
+- **Local Files filter tabs** ("Name • Count", All first) sit in the Shuffle + Play row; the active tab scrolls to the centre; each song shows 📁 folder under the artist.
+- **Folder picker fix:** the Android picker now opens inside Music, remembers the folder (`takePersistableUriPermission`) and explains "Music › Create New Folder › moxplaylitz-music › Use This Folder" when the storage root is chosen. "Scan All Music" uses MediaStore (no picker, `READ_MEDIA_AUDIO` only).
+- **Your tracks:** `+` opens Add to playlist directly and `☰` opens the song menu. There is no "already in playlist" popup.
+- **Swipe navigation:** Home → Your tracks → Search → Playlists → Settings, clamped, with a light haptic. Android Back is handled by the app (closes sheets/player, then goes Home, then "press back again" and minimises); system gesture exclusion on the swipe areas; predictive back off.
+- **Full player:** only a swipe down of 150 px or more closes it; swiping left/right does nothing there.
+- **Crossfade:** equal-power curves (no volume dip), 500 ms watchdog, console logs, AudioContext unlock on first touch. Tested at 10 s, 5 s and 1 s.
+- **Edge-to-edge:** transparent bars, cutout `shortEdges`, flat app colours `#F2F4F7` / `#1A1A1A` (also the theme-color and window colour), 72 px bottom bar `rgba(40,40,40,.78)`, 1080x2436 portrait splash, status-bar icons follow the theme.
 
 ## 2.1.0
 - **Bottom navigation:** the top tabs are gone. A glass oval bar holds Home | Your tracks | Search (raised centre button) | Playlists | Settings. Swipe left/right on a page to change tab.
@@ -45,4 +45,3 @@
 
 ## 1.6.2
 - New vinyl app icon
-\n## v2.1.6 — Immersive Full Player\n\n- Reworked Full Player into a true edge-to-edge artwork-led screen.\n- Added glass metadata pill, favorite/add controls, full-width seek bar, five playback controls, and a slide-up queue drawer.\n- Removed the square cover layout from Full Player; artwork now fills the player background with a contrast gradient.\n- Hid the Home mini-player and app navigation while Full Player is open.\n- Added cache-busted `v216.css` and `v216.js` assets.\n

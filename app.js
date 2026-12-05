@@ -502,10 +502,12 @@ async function beginCrossfade(seconds) {
     const now = audioCtx.currentTime;
     gains[oldDeck].gain.cancelScheduledValues(now);
     gains[newDeck].gain.cancelScheduledValues(now);
-    gains[oldDeck].gain.setValueAtTime(1, now);
-    gains[newDeck].gain.setValueAtTime(0.001, now);
-    gains[oldDeck].gain.linearRampToValueAtTime(0, now + seconds);
-    gains[newDeck].gain.exponentialRampToValueAtTime(1, now + seconds);
+    // equal-power curves: constant loudness through the blend (no dip in the middle)
+    const steps = 96, outCurve = new Float32Array(steps), inCurve = new Float32Array(steps);
+    for (let i = 0; i < steps; i++) { const x = i / (steps - 1) * Math.PI / 2; outCurve[i] = Math.cos(x); inCurve[i] = Math.sin(x); }
+    gains[oldDeck].gain.setValueCurveAtTime(outCurve, now, seconds);
+    gains[newDeck].gain.setValueCurveAtTime(inCurve, now, seconds);
+    console.log('[crossfade] fading', seconds + 's', 'deck', oldDeck, '->', newDeck);
     activeDeck = newDeck;
     currentIndex = nextIndex;
     pushRecent(nextTrack.id);
@@ -657,20 +659,20 @@ async function setDeckSource(deck, track) {
   audios[deck].src = url;
 }
 
-async function addNativeTracks(list) {
+async function addNativeTracks(list, prune = true) {
   const seen = new Set();
   for (const item of list) {
     if (!item || item.id == null || !item.uri) continue;
     seen.add(item.id);
     const name = item.name || `track-${item.id}`;
     const existing = tracks.find(t => t.msId === item.id);
-    const fields = { uri: item.uri, mime: item.mime || '', name, title: item.title || titleFrom(name), artist: item.artist || 'Unknown artist', album: item.album || '', duration: item.duration || 0, size: item.size || 0, filePath: item.filePath || '' };
+    const fields = { uri: item.uri, mime: item.mime || '', name, title: item.title || titleFrom(name), artist: item.artist || 'Unknown artist', album: item.album || '', duration: item.duration || 0, size: item.size || 0, folder: String(item.folder || '').replace(/\/+$/, '') };
     if (existing) { Object.assign(existing, fields); await dbPut(existing); }
     else await dbPut({ id: makeId(), msId: item.id, lastModified: 0, blob: null, artwork: null, added: (item.added || 0) * 1000 || Date.now(), ...fields });
   }
   // Drop songs that came from an earlier scan but are gone from the device now.
   const playingId = tracks[currentIndex]?.id;
-  for (let i = tracks.length - 1; i >= 0; i--) {
+  if (prune) for (let i = tracks.length - 1; i >= 0; i--) {
     const t = tracks[i];
     if (t.msId != null && !seen.has(t.msId) && t.id !== playingId) await removeTrackAt(i);
   }
@@ -691,7 +693,7 @@ async function scanDeviceMusic({ silent = false } = {}) {
   const label = button.innerHTML;
   if (!silent) button.textContent = 'Searching…';
   try {
-    let result = await plugin.scan({ all: false, folder: localStorage.getItem('m0x_selected_folder') || '' });
+    let result = await plugin.scan({ all: false });
     let list = (result && result.tracks) || [];
     if (!list.length && !silent && confirm('No songs were found in your Music folder. Search all audio on this device instead?')) {
       result = await plugin.scan({ all: true });

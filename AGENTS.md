@@ -5,3 +5,4 @@
 - Releases: tag `vX.Y.Z`; docs built by the Pages workflow from `docs/` + `mkdocs.yml`.
 - Song names: `v20.js` (cleaner + ID3). Logo/glow styles: `v20.css`.
 - v2.1 UI (bottom bar, library, player layout) lives in `v21.js` / `v21.css`. `MainActivity.java` handles edge-to-edge, refresh rate and insets.
+- v2.1.5: folder features, Back handling and the crossfade watchdog are in `v215.js`.

@@ -1,121 +1,144 @@
-/* m0xplaylitz v2.1.5 — device-safe Android layer */
+/* m0xplaylitz v2.1.5 — selective music folders, Local Files filter tabs, Android back handling, crossfade watchdog. Loads after v21.js. */
 (() => {
-  const $ = id => document.getElementById(id);
-  const esc215 = value => String(value ?? '').replace(/[&<>\"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));
-  const TAB_ORDER = ['home','search','playlist','settings'];
-  const TAB_ROUTE = {home:'home',search:'search',playlist:'playlists',settings:'settings'};
-  const intro = $('intro215');
-  const native = window.M0xNative;
-  const setStatus = full => { try { window.Android?.updateStatusBar?.(!!full); } catch(e){} };
-  setStatus(false);
-  if (intro && !sessionStorage.getItem('m0x-intro215')) {
-    sessionStorage.setItem('m0x-intro215','1');
-    setTimeout(() => { intro.classList.add('intro-out'); setTimeout(()=>intro.remove(),900); }, 1750);
-  } else if (intro) intro.remove();
+const $q = s => document.querySelector(s), $a = s => [...document.querySelectorAll(s)], LS = localStorage;
+const cap = window.Capacitor, plug = () => cap && cap.Plugins && cap.Plugins.MusicScanner;
+const norm = p => String(p || '').replace(/^\/+|\/+$/g, '');
+const label = p => { const s = norm(p).split('/').pop() || ''; return s === 'Download' ? 'Downloads' : (s || 'Music'); };
+window.folderLabel21 = label;
+let toastT; const toast = m => { let t = $q('.toast21'); if (!t) { t = document.createElement('div'); t.className = 'toast21'; document.body.appendChild(t); } t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2600); };
 
-  /* Four-tab order and app-owned back handling. */
-  window.handleAppBack = () => {
-    const fp = $('fullPlayer215');
-    if (fp?.classList.contains('open')) { closeFullPlayer(); return true; }
-    const tab = window.m0xCurrentTab?.() || 'home';
-    if (tab !== 'home') { window.m0xGoTab?.('home'); return true; }
-    return true;
-  };
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'Backspace' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { if (window.handleAppBack()) e.preventDefault(); } });
+/* ---------- Selected folder (saved) ---------- */
+let sel = { name: 'All', path: '' };
+try { const s = JSON.parse(LS.getItem('m0x_selected_folder')); if (s && s.path) sel = { name: s.name || label(s.path), path: norm(s.path) }; } catch { }
+const inSel = t => !sel.path || norm(t.folder) === sel.path || norm(t.folder).startsWith(sel.path + '/');
+window.folderFilter21 = inSel;
 
-  /* Keep the two existing media elements and WebAudio gain nodes; poll on a stable 500ms clock. */
-  window.checkCrossfade = () => {
-    try {
-      if (!crossfadeEnabled || isFading || currentIndex < 0 || !audioCtx || audioCtx.state !== 'running') return;
-      const audio = audios[activeDeck], fade = Math.max(1, Number($('fadeRange')?.value || 4));
-      if (!audio || audio.paused || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
-      if (audio.duration - audio.currentTime <= fade && tracks.length > 1) beginCrossfade(fade);
-    } catch (e) { console.debug('crossfade check:',e); }
-  };
-  if (window.__m0xCrossfadePoll) clearInterval(window.__m0xCrossfadePoll);
-  window.__m0xCrossfadePoll = setInterval(window.checkCrossfade,500);
-  window.addEventListener('pointerdown', () => { try { if (audioCtx?.state === 'suspended') audioCtx.resume(); } catch(e){} }, {once:true});
+/* folder tree built from the tracks we know (a track in Music/Slp counts for Music and Music/Slp) */
+let nativeDirs = null;                                              // raw [{path,count}] from Android, if asked
+function nodes() {
+  const m = new Map();
+  if (nativeDirs) nativeDirs.forEach(d => { const f = norm(d.path); if (!f) return; const parts = f.split('/'); for (let i = 1; i <= parts.length; i++) { const p = parts.slice(0, i).join('/'); m.set(p, (m.get(p) || 0) + (d.count || 0)); } });
+  else tracks.forEach(t => { const f = norm(t.folder); if (!f) return; const parts = f.split('/'); for (let i = 1; i <= parts.length; i++) { const p = parts.slice(0, i).join('/'); m.set(p, (m.get(p) || 0) + 1); } });
+  return [...m].map(([path, count]) => ({ path, name: label(path), count })).sort((a, b) => (a.path.startsWith('Music') ? 0 : 1) - (b.path.startsWith('Music') ? 0 : 1) || a.path.localeCompare(b.path));
+}
+const saveSel = () => LS.setItem('m0x_selected_folder', JSON.stringify(sel));
 
-  /* Selective Music/Download folder list supplied by the native MediaStore plugin. */
-  const settings = $('settings21');
-  if (settings) {
-    const panel = document.createElement('div');
-    panel.className='glass folder-select215';
-    panel.innerHTML='<h3>Music Folder - Selective</h3><p class="folder-current215" id="folderCurrent215">Current Folder: All music</p><button id="findFolders215" class="primary-btn">Find Local Folder</button><div id="folderChoices215" role="radiogroup" aria-label="Choose local music folder"></div>';
-    settings.appendChild(panel);
-    const savedFolder215=localStorage.getItem('m0x_selected_folder'); if(savedFolder215) $('folderCurrent215').textContent='Current Folder: '+savedFolder215.split('/').pop();
-    $('findFolders215').addEventListener('click', async () => {
-      const plugin = window.Capacitor?.Plugins?.MusicScanner || window.Capacitor?.registerPlugin?.('MusicScanner');
-      if (!plugin?.scanMusicFolders) { $('folderChoices215').innerHTML='<p>Folder selection is available in the Android APK.</p>'; return; }
-      $('findFolders215').textContent='Scanning folders…';
-      try {
-        const result=await plugin.scanMusicFolders();
-        window.onFoldersFound(result.folders || []);
-      } catch(e) { $('folderChoices215').textContent='Could not scan folders: '+(e.message||e); }
-      finally { $('findFolders215').textContent='Find Local Folder'; }
-    });
-    window.onFoldersFound = folders => {
-      const saved=localStorage.getItem('m0x_selected_folder') || '';
-      $('folderChoices215').innerHTML = folders.length ? folders.map((f,i)=>`<button class="folder-choice215" role="radio" aria-checked="${f.path===saved}" data-path="${esc215(f.path)}" data-name="${esc215(f.name)}"><span>📁</span><span class="folder-label215"><b>${esc215(f.name)}</b><small>${esc215(f.path)}</small></span><span class="folder-count215">${f.count}</span><span class="folder-check215">${f.path===saved?'✓':''}</span></button>`).join('') : '<p>No subfolders found in Music or Download.</p>';
-    };
-    $('folderChoices215').addEventListener('click', e => {
-      const b=e.target.closest('[data-path]'); if(b) window.selectFolder(b.dataset.path,b.dataset.name);
-    });
+/* ---------- Local Files filter tabs (inside the Shuffle + Play row) ---------- */
+window.localTabs21 = () => `<div id="localFilterTabs" class="lf21"><button data-lf="" class="${sel.path ? '' : 'on'}">All • ${tracks.length}</button>${nodes().map(n => `<button data-lf="${esc(n.path)}" class="${sel.path === n.path ? 'on' : ''}">${esc(n.name)} • ${n.count}</button>`).join('')}</div>`;
+window.selectLocalFilter21 = path => {
+  sel = path ? { name: label(path), path: norm(path) } : { name: 'All', path: '' }; saveSel(); paintFolders();
+  window.M21.redraw();
+  const box = $q('#localFilterTabs'), on = box && box.querySelector('.on');
+  if (box && on) box.scrollLeft = on.offsetLeft - (box.clientWidth - on.clientWidth) / 2;     // centre the active tab
+};
+
+/* ---------- Settings: Music Folder — Selective ---------- */
+const st = $q('#settings21'), more = st.querySelector('.set21');
+const card = document.createElement('div'); card.className = 'glass set21'; card.id = 'folder21'; card.style.padding = '20px';
+card.innerHTML = `<p class="eyebrow" style="margin:0">MUSIC FOLDER — SELECTIVE</p>
+<div class="fcur"><div><b>Current Folder</b><div id="selectedFolderLabel" style="font-size:13px;opacity:.65">Music / All</div></div><button class="go" id="findFolderBtn">Find Local Folder</button></div>
+<div id="folderList"></div>
+<button id="pickFolderBtn">Pick a folder…<small>Opens the Android folder picker inside Music</small></button>
+<button id="scanAllBtn">Scan All Music<small>Finds every song on this phone, no folder needed</small></button>
+<p>Pick a folder inside Music. Local Files then shows only that folder.</p>`;
+st.insertBefore(card, more);
+function paintFolders() {
+  const l = $('selectedFolderLabel'); if (l) l.textContent = 'Music / ' + (sel.path ? label(sel.path) : 'All');
+  const fl = $('folderList'); if (!fl) return;
+  const rows = [{ path: '', name: 'All', count: tracks.length }, ...nodes()];
+  fl.innerHTML = tracks.length ? rows.map(f => `<div class="frow ${sel.path === f.path ? 'sel' : ''}" data-p="${esc(f.path)}"><span style="display:flex;gap:10px;align-items:center"><span style="font-size:20px">📁</span><span><b>${esc(f.name)}</b><small>${esc(f.path || 'Music')} • ${f.count} songs</small></span></span><span class="ck">${sel.path === f.path ? '✓' : ''}</span></div>`).join('') : '<p style="opacity:.6">No songs yet. Tap “Find Local Folder” or “Scan All Music”.</p>';
+}
+window.onFoldersFound = json => { try { nativeDirs = JSON.parse(json); } catch { nativeDirs = null; } paintFolders(); };
+window.scanMusicFolders = async () => {
+  const p = plug();
+  if (p && p.listFolders) { try { const r = await p.listFolders(); onFoldersFound(JSON.stringify((r && r.folders) || [])); if (!(r.folders || []).length) toast('No music folders found'); } catch (e) { alert(`Couldn't list folders: ${(e && e.message) || e}`); } }
+  else { nativeDirs = null; paintFolders(); if (!tracks.some(t => t.folder)) toast('Add a folder first (Settings → Music folders)'); }
+};
+async function selectFolder(path) {
+  path = norm(path);
+  sel = path ? { name: label(path), path } : { name: 'All', path: '' }; saveSel();
+  const p = plug();
+  if (path && p && !tracks.some(t => inSel(t))) {                  // folder not in the library yet: add it without touching other folders
+    try { const r = await p.scan({ folder: path }); await addNativeTracks((r && r.tracks) || [], false); } catch (e) { alert(`Couldn't read that folder: ${(e && e.message) || e}`); }
   }
-  window.selectFolder = async (path,name) => {
-    localStorage.setItem('m0x_selected_folder',path);
-    $('folderCurrent215').textContent='Current Folder: '+name;
-    $('folderChoices215').querySelectorAll('[data-path]').forEach(b=>{b.setAttribute('aria-checked',String(b.dataset.path===path));b.querySelector('.folder-check215').textContent=b.dataset.path===path?'✓':'';});
-    const plugin=window.Capacitor?.Plugins?.MusicScanner;
-    if(plugin?.scan) {
-      try { const r=await plugin.scan({folder:path}); await addNativeTracks(r.tracks||[]); }
-      catch(e){ console.warn('Selected folder scan failed',e); }
-    }
-    window.m0xGoTab?.('playlists');
-    setTimeout(()=>document.querySelector('[data-open="local"]')?.click(),100);
-  };
+  paintFolders(); window.M21.go('playlists'); window.M21.open('local', 'Local Files');
+}
+window.selectFolder = selectFolder;
+card.addEventListener('click', async e => {
+  const row = e.target.closest('.frow'); if (row) return selectFolder(row.dataset.p);
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'findFolderBtn') scanMusicFolders();
+  if (b.id === 'scanAllBtn') {
+    const p = plug(); if (!p) return $('folderPicker').click();
+    try { const r = await p.scan({ all: true }); const l = (r && r.tracks) || []; if (!l.length) return alert('No music found on this phone.'); await addNativeTracks(l, true); nativeDirs = null; paintFolders(); toast(`${l.length} songs found`); } catch (er) { alert(`Couldn't read your music: ${(er && er.message) || er}`); }
+  }
+  if (b.id === 'pickFolderBtn') {
+    const p = plug(); if (!p || !p.pickFolder) return $('folderPicker').click();
+    if (!confirm('Android doesn\'t allow the top-level storage folder.\n\nPick:  Music › Create New Folder › moxplaylitz-music › Use This Folder\n\n(or choose an existing folder inside Music).')) return;
+    try {
+      const r = await p.pickFolder(), path = norm(r && r.path);
+      if (!path || path === 'Download') return alert('That folder can\'t be used.\n\nPick Music › Create New Folder › moxplaylitz-music › Use This Folder.');
+      const res = await p.scan({ folder: path }), l = (res && res.tracks) || [];
+      if (!l.length) return alert(`No songs found in “${label(path)}”. Copy some songs in, then try again.`);
+      await addNativeTracks(l, false); nativeDirs = null; await selectFolder(path);
+    } catch (er) { if (!/No folder chosen/i.test(String(er && er.message || er))) alert(`Couldn't use that folder: ${(er && er.message) || er}`); }
+  }
+});
 
-  /* Local file filter row; source path metadata is preserved from MediaStore. */
-  const addLocalFilters = () => {
-    const detail=document.getElementById('plDetail21');
-    if(!detail || document.getElementById('localFilters215')) return;
-    const bar=document.createElement('div'); bar.id='localFilters215'; bar.className='local-tools215';
-    bar.innerHTML='<div class="local-pills215"><button class="active">All</button><button>Music</button><button>Downloads</button><button>moxplaylitz-music</button><button>Slp</button><button>365</button></div><button id="localShuffle215">Shuffle</button><button id="localPlay215" aria-label="Play local files">▶</button>';
-    detail.appendChild(bar);
-    bar.querySelectorAll('.local-pills215 button').forEach(b=>b.onclick=()=>{bar.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');const q=b.textContent.toLowerCase();document.querySelectorAll('#plDetail21 .srow').forEach(row=>{const t=tracks.find(x=>x.id===row.dataset.id);row.hidden=!!(q!=='all'&&t&&!String(t.filePath||t.uri||'').toLowerCase().includes(q));});b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});});
-    $('localShuffle215').onclick=()=>{if(typeof playList==='function')playList(tracks.map(t=>t.id).sort(()=>Math.random()-.5));};
-    $('localPlay215').onclick=()=>{if(tracks.length)playTrack(0);};
-  };
-  const watchLocal = new MutationObserver(()=>{ if(document.querySelector('#plDetail21 .dname')?.textContent==='Local Files') addLocalFilters(); });
-  watchLocal.observe(document.body,{subtree:true,childList:true});
+/* ---------- Your tracks rows: ▶ + ☰ ♡ ✕  (+ = add to playlist, ☰ = menu; no "already in playlist" popup) ---------- */
+const _render = render;
+render = function () {
+  _render();
+  $a('#trackList [data-queue]').forEach(b => { b.title = 'Add to playlist'; b.onclick = () => { const t = tracks[+b.dataset.queue]; if (t) M21.pick(t.id); }; });
+  $a('#trackList [data-playlist]').forEach(b => {
+    b.textContent = '☰'; b.title = 'More';
+    b.onclick = () => {
+      const i = +b.dataset.playlist, t = tracks[i]; if (!t) return;
+      M21.actions(t.title, [['▶ Play next', () => { queue.unshift(i); renderQueue(); toast('Playing next'); }], ['＋ Add to queue', () => { queue.push(i); renderQueue(); toast('Added to queue'); }], ['▤ Add to playlist…', () => M21.pick(t.id)], ['📁 ' + (t.folder ? label(t.folder) : 'Folder unknown'), () => toast(t.folder ? `📁 ${t.folder}` : 'Location is unknown for this song')]]);
+    };
+  });
+  if (!$q('.bs21') && $('settings21') && M21.tab === 'settings') paintFolders();
+};
+paintFolders();
 
-  /* Full-screen player: separate blurred background and square, uncropped cover. */
-  const fp=$('fullPlayer215');
-  window.openFullPlayer = () => {
-    const track=tracks[currentIndex]; if(!track||!fp)return;
-    const url=getArtworkURL(track);
-    $('fpCover').src=url||'icons/glass-vinyl.png'; fp.querySelector('.fp-backdrop').style.backgroundImage=url?`url("${url}")`:'none';
-    $('fpTitle').textContent=track.title||track.name||'Unknown title'; $('fpArtist').textContent=track.artist||'Unknown artist';
-    fp.classList.add('open');fp.setAttribute('aria-hidden','false');setStatus(true);syncFullPlayer();
-  };
-  window.closeFullPlayer = () => { if(!fp)return;fp.classList.remove('open');fp.setAttribute('aria-hidden','true');setStatus(false); };
-  const syncFullPlayer=()=>{if(!fp?.classList.contains('open'))return;const a=audios[activeDeck];$('fpElapsed').textContent=fmt(a.currentTime);$('fpDuration').textContent=fmt(a.duration);$('fpSeek').value=a.duration?Math.round(a.currentTime/a.duration*1000):0;};
-  $('fpClose')?.addEventListener('click',closeFullPlayer);
-  $('fpPlay')?.addEventListener('click',()=>togglePlay());
-  $('fpPrev')?.addEventListener('click',()=>previous());
-  $('fpNext')?.addEventListener('click',()=>next());
-  $('fpSeek')?.addEventListener('input',e=>{const a=audios[activeDeck];if(a.duration)a.currentTime=a.duration*(+e.target.value/1000);});
-  $('fpFav')?.addEventListener('click',()=>{const t=tracks[currentIndex];if(t)toggleFavorite(t.id);});
-  ['fpShuffle','fpRepeat'].forEach(id=>$(id)?.addEventListener('click',()=>$(id).classList.toggle('active')));
-  const fpTouch={};
-  fp?.addEventListener('touchstart',e=>{fpTouch.y=e.touches[0].clientY;fpTouch.t=Date.now();},{passive:true});
-  fp?.addEventListener('touchend',e=>{const dy=e.changedTouches[0].clientY-fpTouch.y;if(dy>150&&Date.now()-fpTouch.t<900)closeFullPlayer();},{passive:true});
-  document.querySelector('.cover-wrap')?.addEventListener('click',openFullPlayer);
-  document.querySelector('.bottom-player')?.addEventListener('click',e=>{if(!e.target.closest('button'))openFullPlayer();});
-  document.addEventListener('timeupdate',syncFullPlayer);
-  setInterval(syncFullPlayer,500);
+/* ---------- Android Back: never leave the app by accident ---------- */
+let lastBack = 0;
+window.handleAppBack = () => {
+  const bs = $q('.bs21'); if (bs) { bs.remove(); return true; }
+  const sh = $a('.sheet.open').pop(); if (sh) { sh.classList.remove('open'); return true; }
+  const np = $q('.np.open');
+  if (np) { const s = np.querySelector('.np-sheet'); if (s && s.classList.contains('open')) s.classList.remove('open'); else $('npClose').click(); return true; }
+  if (M21.inDetail) { M21.back(); return true; }
+  if (M21.tab !== 'home') { M21.go('home'); return true; }
+  if (Date.now() - lastBack < 2000) return false;                  // second press within 2 s: let Android minimise the app
+  lastBack = Date.now(); toast('Press back again to exit'); return true;
+};
 
-  /* Correct the cover sizing and keep the phone safe-area padding on all sides. */
-  document.documentElement.style.setProperty('--m0x-safe-top','env(safe-area-inset-top, 0px)');
-  document.documentElement.style.setProperty('--m0x-safe-bottom','env(safe-area-inset-bottom, 0px)');
+/* ---------- Crossfade: 500 ms watchdog + logs (the 2-deck engine is in app.js) ---------- */
+let xfStarting = false;
+const _bc = beginCrossfade;
+beginCrossfade = async function (s) { if (xfStarting) return; xfStarting = true; console.log('[crossfade] start, fade =', s + 's'); try { await _bc(s); } finally { xfStarting = false; } };
+function checkCrossfade() {
+  if (!crossfadeEnabled || isFading || xfStarting || currentIndex < 0 || tracks.length < 2) return;
+  const a = audios[activeDeck]; if (!a || a.paused || !isFinite(a.duration) || a.duration <= 0) return;
+  const fade = Math.min(Number($('fadeRange').value) || 10, a.duration / 2), left = (a.duration - a.currentTime) / (a.playbackRate || 1);
+  if (left <= fade + 0.15 && left > 0.3) beginCrossfade(fade);
+}
+setInterval(checkCrossfade, 500);
+$('crossfadeToggle').addEventListener('click', () => console.log('[crossfade] toggle ->', crossfadeEnabled));
+$('fadeRange').addEventListener('input', () => { console.log('[crossfade] fade saved:', $('fadeRange').value + 's'); scheduleFade(); });
+document.addEventListener('pointerdown', () => { if (typeof audioCtx !== 'undefined' && audioCtx && audioCtx.state === 'suspended') audioCtx.resume().then(() => console.log('[crossfade] AudioContext unlocked')); }, { passive: true });
+
+/* web folder picker: remember the folder of each file so Local Files can filter */
+const _add = addFiles;
+addFiles = async function (list, ...rest) {
+  const files = [...list]; await _add(list, ...rest);
+  let changed = false;
+  for (const f of files) {
+    const rel = f.webkitRelativePath; if (!rel || !rel.includes('/')) continue;
+    const t = tracks.find(x => x.name === f.name && x.size === f.size); if (!t) continue;
+    const dir = rel.split('/').slice(0, -1).join('/'); if (t.folder !== dir) { t.folder = dir; await dbPut(t); changed = true; }
+  }
+  if (changed) { paintFolders(); render(); }
+};
 })();
