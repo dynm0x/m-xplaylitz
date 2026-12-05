@@ -122,6 +122,15 @@ window.handleAppBack = () => {
   lastBack = Date.now(); toast('Press back again to exit'); return true;
 };
 
+/* Browser (GitHub Pages / installed web app): the edge-swipe "back" must not leave the page. Keep a spare history entry and
+   answer every back with handleAppBack(); the second back within 2 s is allowed to leave. */
+if (!(cap && cap.isNativePlatform && cap.isNativePlatform())) {
+  let trapped = false;
+  const trap = () => { if (!trapped) { try { history.pushState({ m0x: 1 }, ''); trapped = true; } catch { } } };
+  document.addEventListener('pointerdown', trap, { passive: true });   // needs a real tap first (browsers ignore earlier history entries)
+  window.addEventListener('popstate', () => { trapped = false; if (window.handleAppBack()) trap(); else history.back(); });
+}
+
 /* ---------- Crossfade: 500 ms watchdog + logs (the 2-deck engine is in app.js) ---------- */
 let xfStarting = false;
 const _bc = beginCrossfade;

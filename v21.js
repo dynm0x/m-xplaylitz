@@ -41,10 +41,10 @@ $q('.section-heading').before(sub);
 const hint = document.createElement('p'); hint.id = 'hint21'; hint.textContent = 'Type to search your library'; $('trackList').before(hint);
 
 /* ---------- Bottom bar + tab routing ---------- */
-const TABS = ['home', 'tracks', 'search', 'playlists', 'settings'];
+const TABS = ['home', 'search', 'playlists', 'settings'];
 let tab21 = 'home', subV = 'all', busy = false;
 const bar = document.createElement('nav'); bar.className = 'bar21'; bar.setAttribute('aria-label', 'Main');
-bar.innerHTML = '<button data-t="home"><i>⌂</i><span>Home</span></button><button data-t="tracks"><i>♫</i><span>Your tracks</span></button><button data-t="search" class="mid" aria-label="Search"><b>⌕</b><span>Search</span></button><button data-t="playlists"><i>▤</i><span>Playlists</span></button><button data-t="settings"><i>⚙</i><span>Settings</span></button>';
+bar.innerHTML = '<button data-t="home"><i>⌂</i><span>Home</span></button><button data-t="search"><i>⌕</i><span>Search</span></button><button data-t="playlists"><i>▤</i><span>Playlists</span></button><button data-t="settings"><i>⚙</i><span>Settings</span></button>';
 document.body.appendChild(bar);
 bar.onclick = e => { const b = e.target.closest('[data-t]'); if (b) go(b.dataset.t); };
 const setView = v => { const b = $q(`.tab[data-view="${v}"]`); if (b) b.click(); };
@@ -54,7 +54,7 @@ function go(t, o = {}) {
   TABS.forEach(x => document.body.classList.toggle('t21-' + x, x === t));
   bar.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   if (t !== 'search') $('searchInput').value = '';
-  setView(t === 'tracks' ? subV : 'all');
+  setView(t === 'home' ? subV : 'all');
   if (t === 'playlists') renderLib();
   if (t === 'search') setTimeout(() => $('searchInput').focus(), 120);
   scrollTo({ top: 0, behavior: o.force ? 'auto' : 'smooth' });
@@ -82,7 +82,7 @@ const _render = render;
 render = function () {
   _render();
   document.body.classList.toggle('q21', !!$('searchInput').value.trim());
-  if (home) home.hidden = !(tab21 === 'home' && tracks.length > 0 && !$('searchInput').value.trim());
+  if (home) home.hidden = !(tab21 === 'home' && subV === 'all' && tracks.length > 0 && !$('searchInput').value.trim());
   const more = $('more21'); if (more) io.observe(more);
   $a('[data-playlist]').forEach(b => b.onclick = () => { const t = tracks[+b.dataset.playlist]; if (t) pickPlaylist(t.id); });
   if (tab21 === 'playlists' && !$q('.bs21')) renderLib();

@@ -21,12 +21,12 @@ body.kb21 .app-shell{padding-bottom:calc(var(--kb) + 24px)!important}
 .t21-search .search{max-width:none;width:100%;min-height:56px;border-radius:18px;font-size:18px}
 .t21-search .search input{font-size:18px;padding:16px 0}
 body:not(.t21-home) .welcome-row,body:not(.t21-home) .feature{display:none!important}
-.t21-home .section-heading,.t21-search .section-heading,.t21-playlists .section-heading,.t21-settings .section-heading{display:none}
-.t21-home.has-tracks #trackList,.t21-playlists #trackList,.t21-settings #trackList{display:none}
+.t21-search .section-heading,.t21-playlists .section-heading,.t21-settings .section-heading{display:none}
+.t21-playlists #trackList,.t21-settings #trackList{display:none}
 .t21-search:not(.q21) #trackList{display:none}
 .t21-playlists #home19,.t21-settings #home19,.t21-search #home19,.t21-tracks #home19{display:none!important}
 #sectionTitle{display:none}
-body:not(.t21-tracks) #subtabs21{display:none}
+body:not(.t21-home) #subtabs21{display:none}
 body:not(.t21-playlists) #lib21,body:not(.t21-playlists) #plDetail21{display:none}
 body:not(.t21-settings) #settings21{display:none}
 body:not(.t21-search) #hint21{display:none}
@@ -44,10 +44,6 @@ body.q21 #hint21{display:none}
 .bar21 button span{font-size:10px;font-weight:700;white-space:nowrap}
 .bar21 button.on{color:#fff}
 .bar21 button.on i{transform:scale(1.12)}
-.bar21 .mid{flex:1.2;margin-top:-28px}
-.bar21 .mid b{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;color:#111;font-size:26px;
-  box-shadow:0 8px 20px rgba(0,0,0,.5),0 0 0 4px rgba(40,40,40,.78);transition:background .2s}
-.bar21 .mid.on b{background:var(--peach);color:#fff}
 body.kb21 .bar21,body.kb21 .bottom-player{display:none}
 .bottom-player{bottom:calc(var(--sab) + 108px)!important;z-index:29}
 

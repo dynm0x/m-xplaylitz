@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.7
+- Bottom bar is now Home | Search | Playlists | Settings. The "Your tracks" tab and the raised white Search circle are gone; Search is a normal tab.
+- Your tracks (All / Favorites / Recently played, Library order, count) now sits at the bottom of Home.
+- Back / edge-swipe in the browser no longer leaves the page: it closes sheets and the player, goes Home, then "Press back again to exit".
+
 ## 2.1.6
 - **Folder picker fix:** every "pick a folder" button in the Android app now opens the native picker inside Music, where **Use this folder** is enabled, instead of the old root-level picker that showed "Can't use this folder". Music and moxplaylitz-music are created if missing.
 
