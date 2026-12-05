@@ -1,0 +1,5 @@
+- New vinyl icon and black glass look
+- Folder picker reads the chosen folder directly
+- Edit song info (title, artist, album, cover)
+- Save a folder as a playlist
+- Better back and swipe-back gestures

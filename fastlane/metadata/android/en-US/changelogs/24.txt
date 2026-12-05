@@ -1,0 +1,3 @@
+- Simpler bottom bar: Home, Search, Playlists, Settings
+- Your tracks list moved to Home
+- Back gesture no longer closes the app by accident
