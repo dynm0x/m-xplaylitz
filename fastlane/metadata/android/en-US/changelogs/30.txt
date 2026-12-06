@@ -1,0 +1,4 @@
+- Smoother scrolling and search
+- Works fully offline, fonts included
+- More reliable Back button and keyboard
+- Lower memory use
