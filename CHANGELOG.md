@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.3.0
+Architecture: one application state (`M0X.state`) and one navigation controller (`M0X.nav`); see `docs/ARCHITECTURE.md`.
+- **Scrolling / Library:** the song list loads 20 rows at a time and appends new rows instead of rebuilding the list; rows use CSS containment instead of a GPU layer each; the id-to-index lookup is built once per render, not once per row.
+- **Search:** cached lower-case search keys; typing renders on the next frame instead of waiting 150 ms; extra `render()` calls in the same frame are merged.
+- **Android Back / Navigation:** one `back()` path for system Back, left-edge swipe and the browser back. No timing guard (the old 200 ms lock could swallow a tap).
+- **Keyboard:** Enter, scrolling, tapping a result, leaving Search and the first Back press all hide it; focus returns to the search box after a sheet or the player closes.
+- **Artwork:** 200 px thumbnails are made when the phone is idle; old thumbnail and cover addresses are released.
+- **Memory:** the infinite-scroll observer no longer collects old targets; the progress loop only runs while music plays or the player is open; removed songs release their image addresses.
+- **Audio:** playback continues through every tab, sheet and the player (tested); the audio context is woken when the app returns to the front.
+- **Offline:** DM Sans is bundled (`fonts/`); no request leaves the app for fonts.
+- **Cache fix:** `index.html` still had `?v=2.1.6` on every script, so browsers could keep serving old JavaScript. All files now use `?v=2.3.0`.
+- Bottom bar label "Playlists" is now "Library".
+
 ## 2.2.2
 - **New icon:** a low-key black-glass vinyl with a white rim and a red label (alternatives in `icons/ideas/`).
 - **Black glass look** (iOS 26 style) for dark mode: near-black background, glass cards and bottom bar, soft red/white glow.

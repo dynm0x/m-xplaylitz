@@ -73,6 +73,16 @@ function titleFrom(name) { return name.replace(/\.[^.]+$/, '').replace(/[_]/g, '
 function esc(value) { return String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function savePlaylists() { localStorage.setItem('m0xplaylitz-playlists', JSON.stringify(playlists)); }
 
+const thumbURLs = new WeakMap();
+/* ---- v2.3.0 engine helpers: cached search keys, id->index map, artwork URL release, row hooks ---- */
+function searchKey(t) { const sig = `${t.title}|${t.artist}|${t.name}`; if (t._ks !== sig) { t._ks = sig; t._k = sig.toLowerCase(); } return t._k; }
+function trackIndexMap() { const m = new Map(); for (let i = 0; i < tracks.length; i++) m.set(tracks[i].id, i); return m; }
+const rowHooks = [];                          // functions(root) run after rows are bound (v21/v215 register here)
+let lastList = null, renderedRows = 0;
+function releaseArt(track) {                  // free object URLs of a track's artwork/thumbnail (memory)
+  if (!track) return;
+  [['artwork', artworkURLs], ['thumb', thumbURLs]].forEach(([k, m]) => { const b = track[k]; if (b instanceof Blob && m && m.has(b)) { URL.revokeObjectURL(m.get(b)); m.delete(b); } });
+}
 function getArtworkURL(track) {
   const art = track && track.artwork;
   if (!art) return '';
@@ -83,7 +93,6 @@ function getArtworkURL(track) {
   }
   return '';
 }
-const thumbURLs = new WeakMap();
 function getThumbURL(track) {
   const th = track && track.thumb;
   if (th instanceof Blob) { if (!thumbURLs.has(th)) thumbURLs.set(th, URL.createObjectURL(th)); return thumbURLs.get(th); }
@@ -304,10 +313,41 @@ function playPlaylist(name) {
   queue = indexes.slice(1); renderQueue(); playTrack(indexes[0]);
 }
 
+function trackRow(track, index) {
+  return `<div class="track-row ${index === currentIndex ? 'playing' : ''}">${thumb(track)}<div class="track-info"><strong>${esc(track.title)}</strong><span>${esc(track.artist || 'Unknown artist')}</span></div><span class="track-duration">${track.duration ? fmt(track.duration) : '—:—'}</span><div class="row-actions"><button data-play="${index}" title="Play">▶</button><button data-queue="${index}" title="Add to queue">＋</button><button data-playlist="${index}" title="Add to playlist">▤</button><button data-fav="${index}" class="fav ${favorites.has(track.id) ? 'on' : ''}" title="${favorites.has(track.id) ? 'Remove from favorites' : 'Add to favorites'}">${favorites.has(track.id) ? '♥' : '♡'}</button><button data-del="${index}" title="Remove from library">✕</button></div></div>`;
+}
+
+function bindRows(root) {
+  root.querySelectorAll('[data-play]').forEach(button => button.onclick = () => playTrack(Number(button.dataset.play)));
+  root.querySelectorAll('[data-queue]').forEach(button => button.onclick = () => { queue.push(Number(button.dataset.queue)); renderQueue(); });
+  root.querySelectorAll('[data-playlist]').forEach(button => button.onclick = () => {
+    const name = prompt('Add to which playlist? Enter a new or existing playlist name:');
+    if (!name) return;
+    playlists[name] = playlists[name] || [];
+    const trackId = tracks[Number(button.dataset.playlist)].id;
+    if (!playlists[name].includes(trackId)) playlists[name].push(trackId);
+    savePlaylists();
+  });
+  root.querySelectorAll('[data-fav]').forEach(button => button.onclick = () => toggleFavorite(tracks[Number(button.dataset.fav)]?.id));
+  root.querySelectorAll('[data-del]').forEach(button => button.onclick = () => removeTrack(Number(button.dataset.del)));
+  rowHooks.forEach(hook => hook(root));
+}
+
+function appendMoreRows() {                      // add the next 20 rows without rebuilding the list
+  const more = $('more21'); if (!more || !lastList) return;
+  const from = renderedRows, to = Math.min(lastList.length, from + 20);
+  if (from >= to) { more.remove(); return; }
+  const idx = trackIndexMap(), tmp = document.createElement('div');
+  tmp.innerHTML = lastList.slice(from, to).map(t => trackRow(t, idx.get(t.id))).join('');
+  bindRows(tmp); renderedRows = to; visibleRows = to;
+  more.before(...tmp.children);
+  if (to >= lastList.length) more.remove();
+}
+
 function render() {
   if (!$('searchInput')) return;
   const query = $('searchInput').value.toLowerCase();
-  let list = tracks.filter(t => `${t.title} ${t.artist} ${t.name}`.toLowerCase().includes(query));
+  let list = query ? tracks.filter(t => searchKey(t).includes(query)) : tracks.slice();
   $('sortSelect').hidden = !(view === 'all' || view === 'favorites');
   if (view === 'recent') list = recent.map(id => list.find(t => t.id === id)).filter(Boolean);
   else if (view === 'favorites') list = list.filter(t => favorites.has(t.id));
@@ -340,22 +380,10 @@ function render() {
     return;
   }
   $('trackCount').textContent = `${list.length} TRACK${list.length === 1 ? '' : 'S'}`;
-  $('trackList').innerHTML = list.length ? list.slice(0, visibleRows).map(track => {
-    const index = tracks.findIndex(item => item.id === track.id);
-    return `<div class="track-row ${index === currentIndex ? 'playing' : ''}">${thumb(track)}<div class="track-info"><strong>${esc(track.title)}</strong><span>${esc(track.artist || 'Unknown artist')}</span></div><span class="track-duration">${track.duration ? fmt(track.duration) : '—:—'}</span><div class="row-actions"><button data-play="${index}" title="Play">▶</button><button data-queue="${index}" title="Add to queue">＋</button><button data-playlist="${index}" title="Add to playlist">▤</button><button data-fav="${index}" class="fav ${favorites.has(track.id) ? 'on' : ''}" title="${favorites.has(track.id) ? 'Remove from favorites' : 'Add to favorites'}">${favorites.has(track.id) ? '♥' : '♡'}</button><button data-del="${index}" title="Remove from library">✕</button></div></div>`;
-  }).join('') + (list.length > visibleRows ? '<div id="more21"></div>' : '') : `<div class="empty-state"><div class="empty-icon">♫</div><h3>${emptyTitle(query)}</h3><p>${emptyText(query)}</p><button class="primary-btn" id="emptyAddBtn">Choose music</button></div>`;
-  document.querySelectorAll('[data-play]').forEach(button => button.onclick = () => playTrack(Number(button.dataset.play)));
-  document.querySelectorAll('[data-queue]').forEach(button => button.onclick = () => { queue.push(Number(button.dataset.queue)); renderQueue(); });
-  document.querySelectorAll('[data-playlist]').forEach(button => button.onclick = () => {
-    const name = prompt('Add to which playlist? Enter a new or existing playlist name:');
-    if (!name) return;
-    playlists[name] = playlists[name] || [];
-    const trackId = tracks[Number(button.dataset.playlist)].id;
-    if (!playlists[name].includes(trackId)) playlists[name].push(trackId);
-    savePlaylists();
-  });
-  document.querySelectorAll('[data-fav]').forEach(button => button.onclick = () => toggleFavorite(tracks[Number(button.dataset.fav)]?.id));
-  document.querySelectorAll('[data-del]').forEach(button => button.onclick = () => removeTrack(Number(button.dataset.del)));
+  const idx = trackIndexMap();
+  lastList = list; renderedRows = Math.min(list.length, visibleRows);
+  $('trackList').innerHTML = list.length ? list.slice(0, visibleRows).map(track => trackRow(track, idx.get(track.id))).join('') + (list.length > visibleRows ? '<div id="more21"></div>' : '') : `<div class="empty-state"><div class="empty-icon">♫</div><h3>${emptyTitle(query)}</h3><p>${emptyText(query)}</p><button class="primary-btn" id="emptyAddBtn">Choose music</button></div>`;
+  bindRows(document);
   const emptyAdd = $('emptyAddBtn');
   if (emptyAdd) {
     if (isNativeApp) emptyAdd.textContent = 'Find my music';
@@ -564,8 +592,8 @@ $('browseBtn').onclick = () => (isNativeApp ? scanDeviceMusic() : $('folderPicke
 if (isNativeApp) $('browseBtn').innerHTML = 'Find my music <span>↗</span>';
 $('filePicker').onchange = event => addFiles(event.target.files);
 $('folderPicker').onchange = event => addFiles(event.target.files, true);
-let searchTimer = null;
-$('searchInput').oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { visibleRows = 20; render(); }, 150); };
+let searchFrame = 0;
+$('searchInput').oninput = () => { cancelAnimationFrame(searchFrame); searchFrame = requestAnimationFrame(() => { visibleRows = 20; render(); }); };
 $('playBtn').onclick = $('miniPlay').onclick = togglePlay;
 $('nextBtn').onclick = $('miniNext').onclick = next;
 $('prevBtn').onclick = $('miniPrev').onclick = previous;
@@ -790,7 +818,7 @@ async function removeTrackAt(index, interactive = false) {
   if (!track) return;
   try { await dbDelete(track.id); } catch (error) { if (interactive) alert('Could not remove this track.'); console.warn(error); return; }
   const wasCurrent = index === currentIndex;
-  tracks.splice(index, 1);
+  tracks.splice(index, 1); releaseArt(track);
   queue = queue.filter(i => i !== index).map(i => (i > index ? i - 1 : i));
   if (wasCurrent) { currentIndex = -1; resetNowPlaying(); }
   else if (currentIndex > index) currentIndex -= 1;
