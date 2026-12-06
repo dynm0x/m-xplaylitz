@@ -51,7 +51,7 @@ body.kb21 .bar21,body.kb21 .bottom-player{display:none}
 .glass,.track-row,.q19 button,.search,.tool-select,.empty-state,.tabs,.np-chip{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .bottom-player.glass,.sheet-card.glass{-webkit-backdrop-filter:blur(20px) saturate(1.4)!important;backdrop-filter:blur(20px) saturate(1.4)!important}
 .track-row,.srow,.row21,.pl21{content-visibility:auto;contain-intrinsic-size:auto 76px}
-.track-row{transform:translateZ(0);backface-visibility:hidden}
+.track-row{contain:layout paint style}
 .track-row.playing{background:#e4f3ed;border-color:#b9e0d0}
 .dark .track-row.playing{background:#1a4a3a;border-color:#2a6a50}
 #more21{height:1px}
@@ -217,3 +217,9 @@ body.dark .bar21{background:linear-gradient(180deg,rgba(40,40,44,.62),rgba(14,14
 body.dark .bottom-player.glass{background:linear-gradient(180deg,rgba(60,60,66,.55),rgba(20,20,22,.55))!important;border:1px solid rgba(255,255,255,.2)!important}
 body.dark .bs21-card{background:linear-gradient(180deg,rgba(34,34,38,.92),rgba(12,12,14,.96));border:1px solid rgba(255,255,255,.14);border-bottom:0}
 body.dark .sub21 button,body.dark .pills21 button,body.dark .tools21 button{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.1)}
+
+/* ===== v2.3.0: scrolling without extra layout work ===== */
+#trackList,.dsongs,.grid21{contain:layout style}
+.track-row img,.srow .c,.pl21 .c{content-visibility:auto}
+html{scroll-behavior:auto}                       /* programmatic scrolls ask for smooth themselves */
+.np-bg,.np-dim{contain:strict}

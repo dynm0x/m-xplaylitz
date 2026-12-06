@@ -96,35 +96,24 @@ const _click = HTMLInputElement.prototype.click;
 HTMLInputElement.prototype.click = function () { if (this.id === 'folderPicker' && plug() && plug().pickFolder) { pickNativeFolder(); return; } return _click.apply(this, arguments); };
 
 /* ---------- Track rows: ▶ + ☰ ♡ ✕  (+ = add to playlist, ☰ = menu; no "already in playlist" popup) ---------- */
-const _render = render;
-render = function () {
-  _render();
-  $a('#trackList [data-queue]').forEach(b => { b.title = 'Add to playlist'; b.onclick = () => { const t = tracks[+b.dataset.queue]; if (t) M21.pick(t.id); }; });
-  $a('#trackList [data-playlist]').forEach(b => {
+rowHooks.push(root => {
+  root.querySelectorAll('[data-queue]').forEach(b => { b.title = 'Add to playlist'; b.onclick = () => { const t = tracks[+b.dataset.queue]; if (t) M21.pick(t.id); }; });
+  root.querySelectorAll('[data-playlist]').forEach(b => {
     b.textContent = '☰'; b.title = 'More';
     b.onclick = () => {
       const i = +b.dataset.playlist, t = tracks[i]; if (!t) return;
       M21.actions(t.title, [['▶ Play next', () => { queue.unshift(i); renderQueue(); toast('Playing next'); }], ['＋ Add to queue', () => { queue.push(i); renderQueue(); toast('Added to queue'); }], ['▤ Add to playlist…', () => M21.pick(t.id)], ['✎ Edit song info', () => editInfo21(t.id)], ['📁 ' + (t.folder ? label(t.folder) : 'Folder unknown'), () => toast(t.folder ? `📁 ${t.folder}` : 'Location is unknown for this song')]]);
     };
   });
-  if (!$q('.bs21') && $('settings21') && M21.tab === 'settings') paintFolders();
-};
+});
+const _render = render;
+render = function () { _render(); if (!$q('.bs21') && $('settings21') && M0X.state.tab === 'settings') paintFolders(); };
 paintFolders();
 
 /* ---------- Android Back: never leave the app by accident ---------- */
 let lastBack = 0;
 window.handleAppBack = () => {
-  const bs = $q('.bs21'); if (bs) { bs.remove(); return true; }
-  const sh = $a('.sheet.open').pop(); if (sh) { sh.classList.remove('open'); return true; }
-  const np = $q('.np.open');
-  if (np) {
-    const s = np.querySelector('.np-sheet');
-    if (s && s.classList.contains('open')) s.classList.remove('open');
-    else { np.style.transition = 'transform .22s ease'; np.style.transform = 'translateX(100%)'; setTimeout(() => { $('npClose').click(); np.style.transition = ''; np.style.transform = ''; }, 230); }   // slide away, like the swipe-back
-    return true;
-  }
-  if (M21.inDetail) { M21.back(); return true; }
-  if (M21.tab !== 'home') { M21.go('home'); return true; }
+  if (M0X.nav.back()) return true;                                  // closed a sheet / the player / a detail page / went Home
   if (Date.now() - lastBack < 2000) return false;                  // second press within 2 s: let Android minimise the app
   lastBack = Date.now(); toast('Press back again to exit'); return true;
 };
@@ -142,7 +131,7 @@ if (!(cap && cap.isNativePlatform && cap.isNativePlatform())) {
   shell.addEventListener('touchstart', e => { const t = e.touches[0]; e0 = t.clientX <= 40 ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
   shell.addEventListener('touchend', e => {
     if (!e0) return; const t = e.changedTouches[0], dx = t.clientX - e0.x, dy = t.clientY - e0.y; e0 = null;
-    if (dx > 80 && Math.abs(dy) < 70 && (M21.inDetail || M21.tab !== 'home')) { window.handleAppBack(); if (navigator.vibrate) navigator.vibrate(10); }
+    if (dx > 80 && Math.abs(dy) < 70 && (M0X.nav.depth > 0)) { window.handleAppBack(); if (navigator.vibrate) navigator.vibrate(10); }
   }, { passive: true }); }
 
 /* ---------- Edit song info (title, artist, album, cover) ---------- */
@@ -200,5 +189,5 @@ addFiles = async function (list, ...rest) {
 
 /* build info (so you can tell at a glance whether the APK is the new one) */
 { const native = !!(cap && cap.isNativePlatform && cap.isNativePlatform()), v = $q('#ver21');
-  if (v) v.textContent = `m0xplaylitz v2.2.2 · ${native ? `Android app · bridge ${window.M0xNative ? '✓' : '✗'} · scanner ${plug() ? '✓' : '✗'}` : 'Browser'}`; }
+  if (v) v.textContent = `m0xplaylitz v2.3.0 · ${native ? `Android app · bridge ${window.M0xNative ? '✓' : '✗'} · scanner ${plug() ? '✓' : '✗'}` : 'Browser'}`; }
 })();

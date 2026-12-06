@@ -43,24 +43,26 @@ const hint = document.createElement('p'); hint.id = 'hint21'; hint.textContent =
 
 /* ---------- Bottom bar + tab routing ---------- */
 const TABS = ['home', 'search', 'playlists', 'settings'];
-let tab21 = 'home', subV = 'all', busy = false;
+const S = M0X.state;
 const bar = document.createElement('nav'); bar.className = 'bar21'; bar.setAttribute('aria-label', 'Main');
-bar.innerHTML = '<button data-t="home"><i>⌂</i><span>Home</span></button><button data-t="search"><i>⌕</i><span>Search</span></button><button data-t="playlists"><i>▤</i><span>Playlists</span></button><button data-t="settings"><i>⚙</i><span>Settings</span></button>';
+bar.innerHTML = '<button data-t="home"><i>⌂</i><span>Home</span></button><button data-t="search"><i>⌕</i><span>Search</span></button><button data-t="playlists"><i>▤</i><span>Library</span></button><button data-t="settings"><i>⚙</i><span>Settings</span></button>';
 document.body.appendChild(bar);
 bar.onclick = e => { const b = e.target.closest('[data-t]'); if (b) go(b.dataset.t); };
 const setView = v => { const b = $q(`.tab[data-view="${v}"]`); if (b) b.click(); };
 function go(t, o = {}) {
-  if (busy && !o.force) return; busy = true; setTimeout(() => busy = false, 200);
-  tab21 = t; visibleRows = 20; detail = null;
+  const same = S.tab === t && !S.detail && !o.force;
+  M0X.ui.dismissKeyboard(t === 'search');
+  if (same) { scrollTo({ top: 0, behavior: 'smooth' }); if (t === 'search') setTimeout(() => $('searchInput').focus(), 0); return; }
+  S.tab = t; visibleRows = 20; S.detail = null;
   TABS.forEach(x => document.body.classList.toggle('t21-' + x, x === t));
   bar.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   if (t !== 'search') $('searchInput').value = '';
-  setView(t === 'home' ? subV : 'all');
+  setView(t === 'home' ? S.sub : 'all');
   if (t === 'playlists') renderLib();
   if (t === 'search') setTimeout(() => $('searchInput').focus(), 120);
   scrollTo({ top: 0, behavior: o.force ? 'auto' : 'smooth' });
 }
-sub.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; subV = b.dataset.v; visibleRows = 20; sub.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); setView(subV); };
+sub.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; S.sub = b.dataset.v; visibleRows = 20; sub.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); setView(S.sub); };
 $('searchInput').addEventListener('input', () => document.body.classList.toggle('q21', !!$('searchInput').value.trim()));
 
 /* swipe left/right on the page to change tab: Home → Search → Playlists → Settings (clamped) */
@@ -73,22 +75,23 @@ shell.addEventListener('touchmove', e => {
 }, { passive: false });
 shell.addEventListener('touchend', e => {
   if (!sw || !sw.ok || !swiping) { sw = null; return; } const dx = e.changedTouches[0].clientX - sw.x;
-  if (Math.abs(dx) > 80 && Date.now() - sw.t < 500) { const i = Math.max(0, Math.min(TABS.length - 1, TABS.indexOf(tab21) + (dx < 0 ? 1 : -1))); if (TABS[i] !== tab21) { go(TABS[i]); if (navigator.vibrate) navigator.vibrate(10); } }
+  if (Math.abs(dx) > 80 && Date.now() - sw.t < 500) { const i = Math.max(0, Math.min(TABS.length - 1, TABS.indexOf(S.tab) + (dx < 0 ? 1 : -1))); if (TABS[i] !== S.tab) { go(TABS[i]); if (navigator.vibrate) navigator.vibrate(10); } }
   sw = null; swiping = false;
 }, { passive: true });
 
 /* ---------- render hook: Home/list visibility, 20-at-a-time list, playlist picker, art thumbs ---------- */
-const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { visibleRows += 20; render(); } }, { rootMargin: '600px' });
+const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { appendMoreRows(); const m = $('more21'); if (m) { io.unobserve(m); io.observe(m); } } }, { rootMargin: '600px' });
 const _render = render;
 render = function () {
   _render();
   document.body.classList.toggle('q21', !!$('searchInput').value.trim());
-  if (home) home.hidden = !(tab21 === 'home' && subV === 'all' && tracks.length > 0 && !$('searchInput').value.trim());
-  const more = $('more21'); if (more) io.observe(more);
-  $a('[data-playlist]').forEach(b => b.onclick = () => { const t = tracks[+b.dataset.playlist]; if (t) pickPlaylist(t.id); });
-  if (tab21 === 'playlists' && !$q('.bs21')) renderLib();
+  if (home) home.hidden = !(S.tab === 'home' && S.sub === 'all' && tracks.length > 0 && !$('searchInput').value.trim());
+  io.disconnect(); const more = $('more21'); if (more) io.observe(more);
+  if (S.tab === 'playlists' && !$q('.bs21')) renderLib();
   thumbs();
 };
+
+rowHooks.push(root => root.querySelectorAll('[data-playlist]').forEach(b => b.onclick = () => { const t = tracks[+b.dataset.playlist]; if (t) pickPlaylist(t.id); }));
 
 /* 200×200 WebP thumbnails for lists (full art stays for the player) */
 let thumbBusy = false;
@@ -100,8 +103,8 @@ async function thumbs() {
       const u = getArtworkURL(t); if (!u) continue;
       const key = (t.artwork && (t.artwork.size || String(t.artwork).length)) || 0;
       if (t.thumb && t.thumbFor === key) continue;
-      const b = await makeThumb(u); if (b) { t.thumb = b; t.thumbFor = key; await dbPut(t); changed = true; }
-      await new Promise(r => setTimeout(r, 40));
+      const b = await makeThumb(u); if (b) { const old = t.thumb; t.thumb = b; t.thumbFor = key; await dbPut(t); if (old instanceof Blob && thumbURLs.has(old)) { URL.revokeObjectURL(thumbURLs.get(old)); thumbURLs.delete(old); } changed = true; }
+      await new Promise(r => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 400 }) : setTimeout(r, 40)));
     }
   } catch (e) { console.warn('thumbs:', e); }
   thumbBusy = false; if (changed) render();
@@ -109,8 +112,9 @@ async function thumbs() {
 
 /* ---------- Bottom-sheet helpers ---------- */
 function sheet21(html) {
+  M0X.ui.rememberFocus();
   const s = document.createElement('div'); s.className = 'bs21'; s.innerHTML = `<div class="bs21-card"><i class="grab"></i>${html}</div>`;
-  s.addEventListener('click', e => { if (e.target === s) s.remove(); }); document.body.appendChild(s); requestAnimationFrame(() => s.classList.add('in')); return s;
+  s.addEventListener('click', e => { if (e.target === s) { s.remove(); M0X.ui.restoreFocus(); } }); document.body.appendChild(s); requestAnimationFrame(() => s.classList.add('in')); return s;
 }
 function actions(title, items) {
   const s = sheet21(`<h3>${esc(title)}</h3>` + items.map((it, i) => `<button class="opt" data-k="${i}">${it[0]}</button>`).join(''));
@@ -122,12 +126,12 @@ function pickPlaylist(trackId) {
   s.addEventListener('click', e => {
     const b = e.target.closest('[data-n]'); if (!b) return; let n = b.dataset.n;
     if (n === '__new') { n = (prompt('Name your playlist:') || '').trim(); if (!n) return; if (playlists[n]) return toast('That playlist already exists'); playlists[n] = []; }
-    if (!playlists[n].includes(trackId)) playlists[n].push(trackId); savePlaylists(); touch(n); s.remove(); toast(`Added to ${n}`); if (tab21 === 'playlists') renderLib();
+    if (!playlists[n].includes(trackId)) playlists[n].push(trackId); savePlaylists(); touch(n); s.remove(); toast(`Added to ${n}`); if (S.tab === 'playlists') renderLib();
   });
 }
 
 /* ---------- Library (Spotify style) ---------- */
-let libPill = 'playlists', libSort = 'recents', libList = false, detail = null, editMode = false, shuf = false, sortIdx = 0;
+let libPill = 'playlists', libSort = 'recents', libList = false, editMode = false, shuf = false, sortIdx = 0;
 const meta = () => { try { return JSON.parse(LS.getItem(P + 'pl-meta') || '{}'); } catch { return {}; } };
 const touch = n => { const m = meta(); m[n] = Date.now(); LS.setItem(P + 'pl-meta', JSON.stringify(m)); };
 const albumOf = t => t.album || 'Unknown album';
@@ -140,7 +144,7 @@ const det = document.createElement('section'); det.id = 'plDetail21'; det.hidden
 mainCol.append(lib, det);
 
 function renderLib() {
-  if (detail) { lib.hidden = true; det.hidden = false; return renderDetail(); }
+  if (S.detail) { lib.hidden = true; det.hidden = false; return renderDetail(); }
   lib.hidden = false; det.hidden = true;
   let body = '';
   if (libPill === 'playlists') {
@@ -163,7 +167,7 @@ function renderLib() {
 lib.onclick = e => {
   const t = e.target.closest('button,[data-play]'); if (!t) return;
   if (t.dataset.p) { libPill = t.dataset.p; return renderLib(); }
-  if (t.dataset.open) { detail = { kind: t.dataset.open, name: t.dataset.name }; editMode = false; scrollTo({ top: 0 }); return renderLib(); }
+  if (t.dataset.open) { S.detail = { kind: t.dataset.open, name: t.dataset.name }; editMode = false; scrollTo({ top: 0 }); return renderLib(); }
   if (t.dataset.play) return playList(tracks.map(x => x.id), t.dataset.play);
   const a = t.dataset.a;
   if (a === 'search') go('search'); if (a === 'create') createPl();
@@ -173,25 +177,25 @@ lib.onclick = e => {
 function createPl() {
   const n = (prompt('Name your playlist:') || '').trim(); if (!n) return;
   if (playlists[n]) return toast('That playlist already exists');
-  playlists[n] = []; savePlaylists(); touch(n); detail = { kind: 'playlist', name: n }; renderLib();
+  playlists[n] = []; savePlaylists(); touch(n); S.detail = { kind: 'playlist', name: n }; renderLib();
 }
 function dTracks() {
-  if (!detail) return [];
-  if (detail.kind === 'playlist') return (playlists[detail.name] || []).map(T).filter(Boolean);
-  if (detail.kind === 'local') return tracks.filter(t => !window.folderFilter21 || window.folderFilter21(t));
-  return tracks.filter(t => albumOf(t) === detail.name);
+  if (!S.detail) return [];
+  if (S.detail.kind === 'playlist') return (playlists[S.detail.name] || []).map(T).filter(Boolean);
+  if (S.detail.kind === 'local') return tracks.filter(t => !window.folderFilter21 || window.folderFilter21(t));
+  return tracks.filter(t => albumOf(t) === S.detail.name);
 }
 function renderDetail() {
-  const list = dTracks(), isPl = detail.kind === 'playlist', total = list.reduce((s, t) => s + (t.duration || 0), 0), cur = tracks[currentIndex];
+  const list = dTracks(), isPl = S.detail.kind === 'playlist', total = list.reduce((s, t) => s + (t.duration || 0), 0), cur = tracks[currentIndex];
   det.innerHTML = `<button class="back21" data-a="back" aria-label="Back">←</button>
-<div class="dcov">${detail.kind === 'local' ? FOLDER : list.length ? cover(list, true) : '<div class="cov1"><div class="c">♫</div></div>'}</div>
-<h1 class="dname">${esc(detail.name)}</h1>
+<div class="dcov">${S.detail.kind === 'local' ? FOLDER : list.length ? cover(list, true) : '<div class="cov1"><div class="c">♫</div></div>'}</div>
+<h1 class="dname">${esc(S.detail.name)}</h1>
 <div class="down"><span class="av">${esc(owner().charAt(0).toUpperCase())}</span><b>${esc(owner())}</b></div>
 <div class="dmeta">${total ? dur(total) + ' • ' : ''}${list.length} song${list.length === 1 ? '' : 's'}</div>
-<div class="dact">${isPl ? '<button class="addm21" data-a="add"><i>+</i> Add music</button>' : detail.kind === 'local' && window.localTabs21 ? window.localTabs21() : '<span></span>'}<div class="dplay"><button class="shuf21 ${shuf ? 'on' : ''}" data-a="shuf" aria-label="Shuffle">⤨</button><button class="play21" data-a="play" aria-label="Play">▶</button></div></div>
+<div class="dact">${isPl ? '<button class="addm21" data-a="add"><i>+</i> Add music</button>' : S.detail.kind === 'local' && window.localTabs21 ? window.localTabs21() : '<span></span>'}<div class="dplay"><button class="shuf21 ${shuf ? 'on' : ''}" data-a="shuf" aria-label="Shuffle">⤨</button><button class="play21" data-a="play" aria-label="Play">▶</button></div></div>
 ${isPl ? `<div class="tools21"><button data-a="add">+ Add</button><button data-a="edit">${editMode ? '✓ Done' : '☰ Edit'}</button><button data-a="sort">⇅ Sort</button><button data-a="rename">✎ Name &amp; details</button><button data-a="more">⋮ More</button></div>` : ''}
-${detail.kind === 'local' && list.length ? '<div class="tools21"><button data-a="savepl">＋ Save as playlist</button></div>' : ''}
-<div class="dsongs">${list.length ? list.map((t, i) => `<div class="srow ${cur && cur.id === t.id ? 'playing' : ''}" data-id="${esc(t.id)}"><div class="cv">${cover([t])}</div><div class="i"><b>${esc(t.title)}</b><span><i class="dl" style="font-style:normal">↓</i> ${esc(t.artist || 'Unknown artist')}${detail.kind === 'local' && t.folder ? ' • 📁 ' + esc(window.folderLabel21(t.folder)) : ''}</span></div>${editMode && isPl ? `<button data-s="up" data-i="${i}">↑</button><button data-s="dn" data-i="${i}">↓</button><button data-s="rm" data-i="${i}">−</button>` : '<button data-s="menu" aria-label="More">⋮</button>'}</div>`).join('') : '<p class="subtle" style="text-align:center;padding:30px 0">No songs yet.' + (isPl ? ' Tap “Add music”.' : '') + '</p>'}</div>`;
+${S.detail.kind === 'local' && list.length ? '<div class="tools21"><button data-a="savepl">＋ Save as playlist</button></div>' : ''}
+<div class="dsongs">${list.length ? list.map((t, i) => `<div class="srow ${cur && cur.id === t.id ? 'playing' : ''}" data-id="${esc(t.id)}"><div class="cv">${cover([t])}</div><div class="i"><b>${esc(t.title)}</b><span><i class="dl" style="font-style:normal">↓</i> ${esc(t.artist || 'Unknown artist')}${S.detail.kind === 'local' && t.folder ? ' • 📁 ' + esc(window.folderLabel21(t.folder)) : ''}</span></div>${editMode && isPl ? `<button data-s="up" data-i="${i}">↑</button><button data-s="dn" data-i="${i}">↓</button><button data-s="rm" data-i="${i}">−</button>` : '<button data-s="menu" aria-label="More">⋮</button>'}</div>`).join('') : '<p class="subtle" style="text-align:center;padding:30px 0">No songs yet.' + (isPl ? ' Tap “Add music”.' : '') + '</p>'}</div>`;
 }
 function playList(ids, start) {
   const all = ids.map(id => tracks.findIndex(t => t.id === id)).filter(i => i >= 0); if (!all.length) return toast('Nothing to play yet');
@@ -203,12 +207,12 @@ function playList(ids, start) {
 }
 const savePl = n => { savePlaylists(); touch(n); renderDetail(); };
 det.onclick = e => {
-  const b = e.target.closest('button,.srow'); if (!b) return; if (b.dataset.lf !== undefined) return window.selectLocalFilter21(b.dataset.lf); const a = b.dataset.a, n = detail.name, ids = playlists[n];
-  if (a === 'back') { detail = null; editMode = false; return renderLib(); }
+  const b = e.target.closest('button,.srow'); if (!b) return; if (b.dataset.lf !== undefined) return window.selectLocalFilter21(b.dataset.lf); const a = b.dataset.a, n = S.detail.name, ids = playlists[n];
+  if (a === 'back') { S.detail = null; editMode = false; return renderLib(); }
   if (a === 'savepl') {
     const base = window.folderLabel21 && sel21() ? window.folderLabel21(sel21()) : 'Local Files'; let nm = (prompt('Playlist name:', base) || '').trim(); if (!nm) return;
     if (playlists[nm]) nm += ' ' + (Object.keys(playlists).length + 1);
-    playlists[nm] = dTracks().map(t => t.id); savePlaylists(); touch(nm); toast(`Playlist “${nm}” saved (${playlists[nm].length} songs)`); detail = { kind: 'playlist', name: nm }; return renderLib();
+    playlists[nm] = dTracks().map(t => t.id); savePlaylists(); touch(nm); toast(`Playlist “${nm}” saved (${playlists[nm].length} songs)`); S.detail = { kind: 'playlist', name: nm }; return renderLib();
   }
   if (a === 'play') return playList(dTracks().map(t => t.id));
   if (a === 'shuf') { shuf = !shuf; return renderDetail(); }
@@ -217,12 +221,12 @@ det.onclick = e => {
   if (a === 'sort') { const k = ['title', 'artist', 'added'][sortIdx++ % 3]; const by = id => { const t = T(id) || {}; return k === 'added' ? (t.added || 0) : (t[k] || '').toLowerCase(); }; ids.sort((x, y) => k === 'added' ? by(y) - by(x) : by(x) < by(y) ? -1 : 1); toast('Sorted by ' + (k === 'added' ? 'recently added' : k)); return savePl(n); }
   if (a === 'rename') {
     const nw = (prompt('Playlist name:', n) || '').trim(); if (!nw || nw === n) return; if (playlists[nw]) return toast('That name is taken');
-    const o = {}; Object.keys(playlists).forEach(k => o[k === n ? nw : k] = playlists[k]); playlists = o; const m = meta(); m[nw] = Date.now(); delete m[n]; LS.setItem(P + 'pl-meta', JSON.stringify(m)); detail.name = nw; savePlaylists(); return renderDetail();
+    const o = {}; Object.keys(playlists).forEach(k => o[k === n ? nw : k] = playlists[k]); playlists = o; const m = meta(); m[nw] = Date.now(); delete m[n]; LS.setItem(P + 'pl-meta', JSON.stringify(m)); S.detail.name = nw; savePlaylists(); return renderDetail();
   }
   if (a === 'more') return actions(n, [
     ['↗ Share', async () => { const text = `${n}\n` + dTracks().map(t => `• ${t.title} — ${t.artist || ''}`).join('\n'); try { if (navigator.share) await navigator.share({ title: n, text }); else { await navigator.clipboard.writeText(text); toast('Copied to clipboard'); } } catch { } }],
     ['↓ Download list', () => { const a2 = document.createElement('a'); a2.href = URL.createObjectURL(new Blob([JSON.stringify({ name: n, tracks: dTracks().map(t => ({ title: t.title, artist: t.artist })) }, null, 1)], { type: 'application/json' })); a2.download = n.replace(/[^\w-]+/g, '_') + '.json'; a2.click(); }],
-    ['🗑 Delete playlist', () => { if (confirm(`Delete playlist “${n}”?`)) { delete playlists[n]; savePlaylists(); detail = null; renderLib(); } }]]);
+    ['🗑 Delete playlist', () => { if (confirm(`Delete playlist “${n}”?`)) { delete playlists[n]; savePlaylists(); S.detail = null; renderLib(); } }]]);
   const s = b.dataset.s, row = b.closest('.srow'), id = row && row.dataset.id, i = +b.dataset.i;
   if (s === 'up' && i > 0) { [ids[i - 1], ids[i]] = [ids[i], ids[i - 1]]; return savePl(n); }
   if (s === 'dn' && i < ids.length - 1) { [ids[i + 1], ids[i]] = [ids[i], ids[i + 1]]; return savePl(n); }
@@ -232,13 +236,13 @@ det.onclick = e => {
     ['＋ Add to queue', () => { const k = tracks.findIndex(t => t.id === id); if (k >= 0) { queue.push(k); renderQueue(); toast('Added to queue'); } }],
     ['▤ Add to playlist…', () => pickPlaylist(id)],
     ['✎ Edit song info', () => { if (window.editInfo21) editInfo21(id); }],
-    ...(detail.kind === 'playlist' ? [['− Remove from this playlist', () => { playlists[n] = playlists[n].filter(x => x !== id); savePl(n); }]] : [])]);
+    ...(S.detail.kind === 'playlist' ? [['− Remove from this playlist', () => { playlists[n] = playlists[n].filter(x => x !== id); savePl(n); }]] : [])]);
   if (row) playList(dTracks().map(t => t.id), id);
 };
 
 /* Add music to playlist sheet */
 function addMusic() {
-  const n = detail.name, sel = new Set(); let q = '';
+  const n = S.detail.name, sel = new Set(); let q = '';
   const s = sheet21(`<h3>Add music to ${esc(n)}</h3><div class="sr"><span>⌕</span><input id="am21q" placeholder="Search your songs…"></div>
 <div class="two"><button id="am21dev">📁 From device</button><button id="am21liked">♡ Liked Songs</button></div>
 <input type="file" id="am21file" accept="audio/*" multiple hidden>
@@ -311,18 +315,40 @@ np.addEventListener('touchend', e => {
   g = null;
 }, { passive: true });
 
-/* progress at ≤10 fps via requestAnimationFrame */
-let lastT = 0;
+/* progress at ≤10 fps via requestAnimationFrame - runs only while audio plays or the player is open */
+let lastT = 0, ticking = false;
 function tick(now) {
   if (now - lastT >= 100 && !document.hidden) {
     lastT = now; const a = audios[activeDeck];
-    if (a && a.duration) { const p = a.currentTime / a.duration * 100; $('miniProgress').style.width = p + '%'; if (np.classList.contains('open')) { $('npSeek').style.setProperty('--p', p + '%'); } }
+    if (a && a.duration) { const p = a.currentTime / a.duration * 100; $('miniProgress').style.width = p + '%'; if (np.classList.contains('open')) $('npSeek').style.setProperty('--p', p + '%'); }
   }
-  requestAnimationFrame(tick);
+  if (M0X.audio.playing || np.classList.contains('open')) requestAnimationFrame(tick); else ticking = false;
 }
-requestAnimationFrame(tick);
+const startTick = () => { if (!ticking) { ticking = true; requestAnimationFrame(tick); } };
+audios.forEach(a => ['play', 'playing', 'seeked'].forEach(ev => a.addEventListener(ev, startTick)));
+new MutationObserver(startTick).observe(np, { attributes: true, attributeFilter: ['class'] });
 
 const sel21 = () => { try { return (JSON.parse(localStorage.getItem('m0x_selected_folder')) || {}).path || ''; } catch { return ''; } };
-window.M21 = { sheet: sheet21,  go: t => go(t, { force: true }), open: (kind, name) => { detail = { kind, name }; editMode = false; renderLib(); }, redraw: () => { if (detail) renderLib(); }, pick: pickPlaylist, actions, get tab() { return tab21; }, get inDetail() { return !!detail; }, back: () => { detail = null; renderLib(); } };
+M0X.nav = {
+  go: t => go(t, { force: true }),
+  open: (kind, name) => { S.detail = { kind, name }; editMode = false; renderLib(); },
+  /** Consumes one level of "back". Returns true if something was closed/changed, false if already at the root (Home). */
+  back() {
+    const bs = $q('.bs21'); if (bs) { bs.remove(); M0X.ui.restoreFocus(); return true; }
+    const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) { a.blur(); return true; }          // 1st Back just hides the keyboard
+    const sh = [...document.querySelectorAll('.sheet.open')].pop(); if (sh) { sh.classList.remove('open'); return true; }
+    if (np.classList.contains('open')) {
+      if (sheet.classList.contains('open')) { setSheet(false); return true; }
+      np.style.transition = 'transform .22s ease'; np.style.transform = 'translateX(100%)';
+      setTimeout(() => { $('npClose').click(); np.style.transition = ''; np.style.transform = ''; M0X.ui.restoreFocus(); }, 230); return true;
+    }
+    if (S.detail) { S.detail = null; editMode = false; renderLib(); return true; }
+    if (S.tab !== 'home') { go('home'); return true; }
+    return false;
+  },
+  get depth() { return document.querySelectorAll('.bs21').length + (np.classList.contains('open') ? 1 : 0) + (S.detail ? 1 : 0) + (S.tab !== 'home' ? 1 : 0); }
+};
+window.M21 = { sheet: sheet21,  go: t => go(t, { force: true }), open: (kind, name) => { S.detail = { kind, name }; editMode = false; renderLib(); }, redraw: () => { if (S.detail) renderLib(); }, pick: pickPlaylist, actions, get tab() { return S.tab; }, get inDetail() { return !!S.detail; }, back: () => { S.detail = null; renderLib(); } };
+M0X.state.ready = true;
 go('home', { force: true });
 })();
