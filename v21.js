@@ -23,11 +23,12 @@ new MutationObserver(syncTheme).observe(document.body, { attributes: true, attri
 const mainCol = $q('.main-column');
 const st = document.createElement('section'); st.id = 'settings21'; st.innerHTML = '<h2>Settings</h2>';
 ['.crossfade-card', '.tools-card', '.eq-card'].forEach(s => { const el = $q(s); if (el) st.appendChild(el); });
-st.insertAdjacentHTML('beforeend', `<div class="glass set21" style="padding:20px"><p class="eyebrow" style="margin:0">MORE</p><button id="set21look">Appearance, stats &amp; backup<small>Skins, glass blur, listening stats, Vault</small></button><button id="set21files">Import songs<small>Pick files from the Files app, Google Drive or other clouds</small></button><button id="set21scan">Music folders<small>Scan a folder or rescan saved ones</small></button><p id="ver21">m0xplaylitz</p></div>`);
+st.insertAdjacentHTML('beforeend', `<div class="glass set21" style="padding:20px"><p class="eyebrow" style="margin:0">MORE</p><button id="set21look">Appearance, stats &amp; backup<small>Skins, glass blur, listening stats, Vault</small></button><button id="set21m3u">Import playlists (.m3u)<small>Playlists exported from Apple Music (AM2A) or other apps</small></button><button id="set21files">Import songs<small>Pick files from the Files app, Google Drive or other clouds</small></button><button id="set21scan">Music folders<small>Scan a folder or rescan saved ones</small></button><p id="ver21">m0xplaylitz</p></div>`);
 mainCol.appendChild(st);
 $('set21look').onclick = () => { const g = $q('.top-actions .icon-btn[title="Settings"]'); if (g) g.click(); };
 $('set21scan').onclick = () => $('addMusicBtn').click();
 $('set21files').onclick = () => $('filePicker').click();
+$('set21m3u').onclick = () => window.pickM3U21 && window.pickM3U21();
 const fr = $('fadeRange'), savedFade = LS.getItem(P + 'fade');
 if (savedFade) fr.value = savedFade; $('fadeValue').textContent = `${fr.value} seconds`;
 fr.addEventListener('input', () => LS.setItem(P + 'fade', fr.value));
@@ -160,7 +161,7 @@ function renderLib() {
   } else {
     body = tracks.length ? tracks.map(t => `<div class="row21" data-play="${t.id}"><div class="cv">${cover([t])}</div><div class="i"><b>${esc(t.title)}</b><span><i class="dl" style="font-style:normal;color:#1db954">↓</i> ${esc(t.artist || 'Unknown artist')}</span></div></div>`).join('') : '<p class="subtle" style="text-align:center;padding:40px 0">Nothing on this device yet.</p>';
   }
-  lib.innerHTML = `<div class="lh"><h2>Your Library</h2><div><button data-a="search" aria-label="Search">⌕</button><button data-a="create" aria-label="Create playlist">＋</button></div></div>
+  lib.innerHTML = `<div class="lh"><h2>Your Library</h2><div><button data-a="m3u" aria-label="Import .m3u playlist" title="Import .m3u playlist">⇪</button><button data-a="search" aria-label="Search">⌕</button><button data-a="create" aria-label="Create playlist">＋</button></div></div>
 <div class="pills21">${[['playlists', 'Playlists'], ['albums', 'Albums'], ['downloaded', 'Downloaded']].map(([k, l]) => `<button data-p="${k}" class="${libPill === k ? 'on' : ''}">${l}</button>`).join('')}</div>
 <div class="ls"><button data-a="sort">↓↑ ${{ recents: 'Recents', az: 'A–Z', created: 'Created' }[libSort]}</button><button data-a="layout">${libList ? '▦' : '☰'}</button></div>${body}`;
 }
@@ -170,7 +171,7 @@ lib.onclick = e => {
   if (t.dataset.open) { S.detail = { kind: t.dataset.open, name: t.dataset.name }; editMode = false; scrollTo({ top: 0 }); return renderLib(); }
   if (t.dataset.play) return playList(tracks.map(x => x.id), t.dataset.play);
   const a = t.dataset.a;
-  if (a === 'search') go('search'); if (a === 'create') createPl();
+  if (a === 'search') go('search'); if (a === 'create') createPl(); if (a === 'm3u' && window.pickM3U21) window.pickM3U21();
   if (a === 'sort') { libSort = { recents: 'az', az: 'created', created: 'recents' }[libSort]; renderLib(); }
   if (a === 'layout') { libList = !libList; renderLib(); }
 };

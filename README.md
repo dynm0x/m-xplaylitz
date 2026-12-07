@@ -8,6 +8,9 @@ Offline-first Liquid Glass music player: local library, playlists, custom crossf
 
 m0xplaylitz plays the music you already own, wrapped in a translucent pearl interface that looks right on phone and desktop. No streaming account, no ads, no internet required.
 
+## What's new in v2.3.1
+- Import `.m3u` playlists (Apple Music via AM2A, and other apps). Guide: `docs/apple-music.md`.
+
 ## What's new in v2.3.0
 - Faster, steadier scrolling and search, offline fonts, one back path, keyboard handling, lower memory use.
 - Architecture notes in `docs/ARCHITECTURE.md`.

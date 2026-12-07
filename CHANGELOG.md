@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.1
+- **Playlists from .m3u / .m3u8** (for example exported from Apple Music with AM2A): playlists are rebuilt inside the app from the songs you already have, and re-importing updates a playlist instead of duplicating it. See `docs/apple-music.md`.
+  - Android: **Pick a folder** reads the `.m3u` files in that folder; **Scan All Music** also looks for playlists Android has indexed.
+  - Anywhere: **Library → ⇪** and **Settings → Import playlists (.m3u)**; `.m3u` files chosen in the normal file / folder picker are imported too.
+  - Song matching copes with macOS accents, `%20`, Windows `\` and phone paths, duplicate file names and `#EXTINF` titles.
+- `.m3u` files are no longer mistaken for songs when picked with audio files.
+
 ## 2.3.0
 Architecture: one application state (`M0X.state`) and one navigation controller (`M0X.nav`); see `docs/ARCHITECTURE.md`.
 - **Scrolling / Library:** the song list loads 20 rows at a time and appends new rows instead of rebuilding the list; rows use CSS containment instead of a GPU layer each; the id-to-index lookup is built once per render, not once per row.
