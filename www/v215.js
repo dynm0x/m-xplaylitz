@@ -87,7 +87,7 @@ async function pickNativeFolder() {
     let l = (r && r.tracks) || [];
     if (!l.length) { try { const res = await p.scan({ folder: path }); l = (res && res.tracks) || []; } catch { } }   // fallback: Android's media index
     if (!l.length) return alert(`No songs found in “${label(path)}”.\n\nCopy some mp3 files into that folder, then pick it again.`), true;
-    await addNativeTracks(l, false); nativeDirs = null; toast(`${l.length} songs added from ${label(path)}`); await selectFolder(path);
+    await addNativeTracks(l, false); nativeDirs = null; toast(`${l.length} songs added from ${label(path)}`); if (r.playlists && r.playlists.length) importM3Us(r.playlists); await selectFolder(path);
   } catch (er) { if (!/No folder chosen/i.test(String((er && er.message) || er))) alert(`Couldn't use that folder: ${(er && er.message) || er}`); }
   return true;
 }
@@ -177,7 +177,8 @@ document.addEventListener('pointerdown', () => { if (typeof audioCtx !== 'undefi
 /* web folder picker: remember the folder of each file so Local Files can filter */
 const _add = addFiles;
 addFiles = async function (list, ...rest) {
-  const files = [...list]; await _add(list, ...rest);
+  const files = [...list]; const lists = files.filter(f => /\.m3u8?$/i.test(f.name)); await _add(list, ...rest);
+  if (lists.length) importM3Us(await Promise.all(lists.map(async f => ({ name: f.name, text: await f.text(), folder: (f.webkitRelativePath || '').split('/').slice(0, -1).join('/') }))));
   let changed = false;
   for (const f of files) {
     const rel = f.webkitRelativePath; if (!rel || !rel.includes('/')) continue;
@@ -187,7 +188,81 @@ addFiles = async function (list, ...rest) {
   if (changed) { paintFolders(); render(); }
 };
 
+
+/* ---------- Playlists from .m3u / .m3u8 (e.g. exported from Apple Music with AM2A) ---------- */
+const NFC = s => String(s).normalize('NFC');                     // macOS stores accents decomposed (NFD)
+function parseM3U(text) {
+  const out = []; let ext = null;
+  for (let l of String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/)) {
+    l = l.trim(); if (!l) continue;
+    if (l.startsWith('#EXTINF:')) { const m = l.match(/^#EXTINF:[^,]*,(.*)$/); ext = m ? m[1].trim() : null; continue; }
+    if (l.startsWith('#')) continue;
+    out.push({ path: l, title: ext }); ext = null;
+  }
+  return out;
+}
+function cleanPath(p) {                                          // decode, unify slashes, drop drive / phone storage prefixes
+  let s = String(p).trim().replace(/^file:\/\//i, ''); try { s = decodeURIComponent(s); } catch { }
+  s = s.replace(/\\/g, '/').replace(/^[A-Za-z]:/, '').replace(/^\/(storage\/emulated\/0|storage\/[0-9A-Fa-f-]+|sdcard)\//i, '');
+  return NFC(s).replace(/^\/+/, '');
+}
+function joinRel(base, rel) {                                    // base folder + relative path, resolving . and ..
+  const out = []; for (const seg of (norm(base) + '/' + rel).split('/')) { if (!seg || seg === '.') continue; if (seg === '..') out.pop(); else out.push(seg); }
+  return out.join('/');
+}
+function buildIndex() {
+  const byPath = new Map(), byName = new Map(), byTitle = new Map();
+  for (const t of tracks) {
+    const name = NFC(t.name || '').toLowerCase(), folder = NFC(norm(t.folder)).toLowerCase();
+    if (name) { byPath.set((folder ? folder + '/' : '') + name, t); (byName.get(name) || byName.set(name, []).get(name)).push(t); }
+    const ti = NFC(t.title || '').toLowerCase(), ar = NFC(t.artist || '').toLowerCase();
+    if (ti) { (byTitle.get(ti) || byTitle.set(ti, []).get(ti)).push(t); (byTitle.get(ar + ' - ' + ti) || byTitle.set(ar + ' - ' + ti, []).get(ar + ' - ' + ti)).push(t); }
+  }
+  return { byPath, byName, byTitle };
+}
+function matchEntry(e, base, ix) {
+  const raw = e.path, absolute = /^(\/|[A-Za-z]:|file:)/.test(raw), rel = cleanPath(raw);
+  const full = (absolute ? rel : joinRel(base, rel)).toLowerCase();
+  if (ix.byPath.has(full)) return ix.byPath.get(full);
+  const name = full.split('/').pop(), c = ix.byName.get(name) || [];
+  if (c.length === 1) return c[0];
+  if (c.length > 1) { const dir = full.split('/').slice(0, -1);          // several files with that name: prefer the folder that matches best
+    let best = c[0], score = -1; for (const t of c) { const f = NFC(norm(t.folder)).toLowerCase().split('/'); let s = 0; while (s < f.length && s < dir.length && f[f.length - 1 - s] === dir[dir.length - 1 - s]) s++; if (s > score) { score = s; best = t; } } return best; }
+  if (e.title) { const k = NFC(e.title).toLowerCase(), t = ix.byTitle.get(k); if (t && t.length === 1) return t[0]; }   // last resort: "#EXTINF" title
+  return null;
+}
+/** list: [{name, text, folder}] -> creates / updates playlists from the songs already in the library. */
+function importM3Us(list) {
+  const ix = buildIndex(); let made = 0, songs = 0; const missing = [];
+  for (const pl of list) {
+    const entries = parseM3U(pl.text); if (!entries.length) continue;
+    const name = String(pl.name || 'Playlist').replace(/\.(m3u8?|M3U8?)$/, '').trim() || 'Playlist';
+    const ids = [];
+    for (const e of entries) { const t = matchEntry(e, pl.folder || '', ix); if (t) { if (!ids.includes(t.id)) ids.push(t.id); } else missing.push(cleanPath(e.path).split('/').pop()); }
+    if (!ids.length) continue;
+    playlists[name] = ids; savePlaylists(); made++; songs += ids.length;           // same name = updated (re-importing keeps the playlist in sync)
+    const m = JSON.parse(localStorage.getItem('m0xplaylitz-pl-meta') || '{}'); m[name] = Date.now(); localStorage.setItem('m0xplaylitz-pl-meta', JSON.stringify(m));
+  }
+  if (made) { window.M21.redraw(); render(); }
+  toast(made ? `Imported ${made} playlist${made > 1 ? 's' : ''} · ${songs} songs${missing.length ? ` · ${missing.length} not found (add those songs first)` : ''}` : (list.length ? 'No songs from that playlist are in your library yet. Add the songs first, then import it again.' : 'No playlist files found'));
+  return { made, songs, missing };
+}
+window.importM3Us = importM3Us; window.parseM3U = parseM3U;
+async function importNativePlaylists() {
+  const p = plug(); if (!p || !p.listPlaylists) return;
+  try { const r = await p.listPlaylists(); if (r && r.playlists && r.playlists.length) importM3Us(r.playlists); } catch { }
+}
+{ const _sd = scanDeviceMusic;                                     // "Find my music" also brings in playlists that sit next to the songs
+  scanDeviceMusic = async function () { const r = await _sd.apply(this, arguments); await importNativePlaylists(); return r; }; }
+const m3uInput = document.createElement('input'); m3uInput.type = 'file'; m3uInput.id = 'm3uFile21'; m3uInput.multiple = true; m3uInput.hidden = true;
+m3uInput.accept = '.m3u,.m3u8,audio/x-mpegurl,application/vnd.apple.mpegurl,text/plain'; document.body.appendChild(m3uInput);
+m3uInput.onchange = async e => {
+  const list = []; for (const f of e.target.files) list.push({ name: f.name, text: await f.text(), folder: (f.webkitRelativePath || '').split('/').slice(0, -1).join('/') });
+  e.target.value = ''; importM3Us(list);
+};
+window.pickM3U21 = () => m3uInput.click();
+
 /* build info (so you can tell at a glance whether the APK is the new one) */
 { const native = !!(cap && cap.isNativePlatform && cap.isNativePlatform()), v = $q('#ver21');
-  if (v) v.textContent = `m0xplaylitz v2.3.0 · ${native ? `Android app · bridge ${window.M0xNative ? '✓' : '✗'} · scanner ${plug() ? '✓' : '✗'}` : 'Browser'}`; }
+  if (v) v.textContent = `m0xplaylitz v2.3.1 · ${native ? `Android app · bridge ${window.M0xNative ? '✓' : '✗'} · scanner ${plug() ? '✓' : '✗'}` : 'Browser'}`; }
 })();

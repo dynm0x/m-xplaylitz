@@ -275,7 +275,7 @@ async function addFiles(fileList, fromMusicFolder = false) {
     // Any folder works; only audio files inside it are imported.
     selectedFiles = selectedFiles.filter(file => (file.webkitRelativePath || '').split('/').length > 1);
   }
-  const files = selectedFiles.filter(file => file.type.startsWith('audio/') || supported.test(file.name));
+  const files = selectedFiles.filter(file => !/\.m3u8?$/i.test(file.name) && (file.type.startsWith('audio/') || supported.test(file.name)));   // playlists (.m3u) are not songs
   if (!files.length) return;
   for (const file of files) {
     const existing = tracks.find(t => t.name === file.name && t.size === file.size);
