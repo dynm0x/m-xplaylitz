@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.3.2 — Album artwork fix
+- Android MusicScanner reads shared album artwork from MediaStore, allowing tracks from the same album to display the same cover.
+- Artwork is passed to the offline library as a WebView-safe data URL.
+- Existing artwork is preserved when a later scan does not return a cover.
+- Selected-track artwork updates the full player and mini-player together.
+
+# Changelog
+
 ## 2.3.2
 - Cancel pending Search focus when navigating away, so Android Back cannot trigger a stale keyboard reopen.
 - Restore scroll position immediately when closing the keyboard or leaving Search; avoid smooth-scroll competing with keyboard resize.

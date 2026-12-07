@@ -697,8 +697,14 @@ async function addNativeTracks(list, prune = true) {
     const name = item.name || `track-${item.id}`;
     const existing = tracks.find(t => t.msId === item.id);
     const fields = { uri: item.uri, mime: item.mime || '', name, title: item.title || titleFrom(name), artist: item.artist || 'Unknown artist', album: item.album || '', duration: item.duration || 0, size: item.size || 0, folder: String(item.folder || '').replace(/\/+$/, '') };
-    if (existing) { if (existing.edited) { delete fields.title; delete fields.artist; delete fields.album; } Object.assign(existing, fields); await dbPut(existing); }
-    else await dbPut({ id: makeId(), msId: item.id, lastModified: 0, blob: null, artwork: null, added: (item.added || 0) * 1000 || Date.now(), ...fields });
+    if (existing) {
+      if (existing.edited) { delete fields.title; delete fields.artist; delete fields.album; }
+      Object.assign(existing, fields);
+      if (item.artwork) existing.artwork = item.artwork;
+      await dbPut(existing);
+    } else {
+      await dbPut({ id: makeId(), msId: item.id, lastModified: 0, blob: null, artwork: item.artwork || null, added: (item.added || 0) * 1000 || Date.now(), ...fields });
+    }
   }
   // Drop songs that came from an earlier scan but are gone from the device now.
   const playingId = tracks[currentIndex]?.id;
