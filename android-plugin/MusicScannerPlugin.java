@@ -5,6 +5,8 @@ import android.app.Activity;
 import android.content.ContentResolver;
 import android.content.ContentUris;
 import java.util.HashMap;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import android.content.Intent;
 import android.media.MediaMetadataRetriever;
 import java.util.ArrayDeque;
@@ -16,6 +18,7 @@ import java.util.Map;
 import android.content.ContentUris;
 import android.database.Cursor;
 import android.net.Uri;
+import android.util.Base64;
 import android.os.Build;
 import android.provider.MediaStore;
 
@@ -78,6 +81,7 @@ public class MusicScannerPlugin extends Plugin {
             MediaStore.Audio.Media.SIZE,
             MediaStore.Audio.Media.DATE_ADDED,
             MediaStore.Audio.Media.MIME_TYPE,
+            MediaStore.Audio.Media.ALBUM_ID,
             Build.VERSION.SDK_INT >= 29 ? MediaStore.Audio.Media.RELATIVE_PATH : MediaStore.Audio.Media.DATA
         };
 
@@ -100,6 +104,7 @@ public class MusicScannerPlugin extends Plugin {
         }
 
         JSArray tracks = new JSArray();
+        Map<Long, String> albumArtCache = new HashMap<>();
         try (Cursor cursor = getContext().getContentResolver().query(
             collection, projection, selection, args,
             MediaStore.Audio.Media.TITLE + " COLLATE NOCASE ASC")) {
@@ -119,7 +124,14 @@ public class MusicScannerPlugin extends Plugin {
                     item.put("size", cursor.getLong(6));
                     item.put("added", cursor.getLong(7));
                     item.put("mime", cursor.getString(8));
-                    item.put("folder", folderOf(cursor.getString(9)));
+                    item.put("folder", folderOf(cursor.getString(10)));
+                    long albumId = cursor.getLong(9);
+                    String artwork = albumArtCache.get(albumId);
+                    if (artwork == null && !albumArtCache.containsKey(albumId)) {
+                        artwork = readAlbumArtwork(albumId);
+                        albumArtCache.put(albumId, artwork == null ? "" : artwork);
+                    }
+                    if (artwork != null && !artwork.isEmpty()) item.put("artwork", artwork);
                     tracks.put(item);
                 }
             }
@@ -131,6 +143,25 @@ public class MusicScannerPlugin extends Plugin {
         JSObject result = new JSObject();
         result.put("tracks", tracks);
         call.resolve(result);
+    }
+
+    /** Read Android MediaStore's shared album cover and return a WebView-safe data URL. */
+    private String readAlbumArtwork(long albumId) {
+        if (albumId <= 0) return null;
+        try {
+            Uri artUri = Uri.parse("content://media/external/audio/albumart/" + albumId);
+            try (InputStream in = getContext().getContentResolver().openInputStream(artUri);
+                 ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                if (in == null) return null;
+                byte[] buffer = new byte[8192];
+                int count;
+                while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                byte[] image = out.toByteArray();
+                if (image.length < 100) return null;
+                String mime = image.length > 3 && image[0] == (byte)0x89 ? "image/png" : "image/jpeg";
+                return "data:" + mime + ";base64," + Base64.encodeToString(image, Base64.NO_WRAP);
+            }
+        } catch (Exception ignored) { return null; }
     }
 
     /** "Music/Slp/" (API 29+) or "/storage/emulated/0/Music/Slp/song.mp3" (older) -> "Music/Slp". */
@@ -225,12 +256,65 @@ public class MusicScannerPlugin extends Plugin {
                 JSObject out = new JSObject();
                 out.put("uri", tree.toString());
                 out.put("path", rel);
-                out.put("tracks", scanTree(tree, rel));
+                JSArray found = new JSArray();
+                out.put("tracks", scanTree(tree, rel, found));
+                out.put("playlists", found);
                 call.resolve(out);
             } catch (Exception e) {
                 call.reject("Could not read that folder: " + e.getMessage());
             }
         }).start();
+    }
+
+    private static boolean isPlaylistFile(String name, String mime) {
+        if (name != null && name.toLowerCase().matches(".*\\.(m3u|m3u8)$")) return true;
+        return mime != null && (mime.equals("audio/x-mpegurl") || mime.equals("audio/mpegurl") || mime.equals("application/vnd.apple.mpegurl"));
+    }
+
+    /** Reads a small text file (playlist), up to 2 MB. */
+    private String readText(ContentResolver cr, Uri uri) {
+        try (InputStream in = cr.openInputStream(uri)) {
+            if (in == null) return null;
+            ByteArrayOutputStream bo = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192]; int n, total = 0;
+            while ((n = in.read(buf)) > 0 && total < 2000000) { bo.write(buf, 0, n); total += n; }
+            return bo.toString("UTF-8");
+        } catch (Exception e) { return null; }
+    }
+
+    /** Playlists (.m3u / .m3u8) that Android's media index knows about: [{name, folder, text}]. */
+    @PluginMethod
+    public void listPlaylists(PluginCall call) {
+        if (!hasAudioPermission()) { requestPermissionForAlias(permissionAlias(), call, "playlistsPermission"); return; }
+        doPlaylists(call);
+    }
+
+    @PermissionCallback
+    private void playlistsPermission(PluginCall call) {
+        if (hasAudioPermission()) doPlaylists(call); else call.reject("Permission to read music was denied.");
+    }
+
+    private void doPlaylists(PluginCall call) {
+        ContentResolver cr = getContext().getContentResolver();
+        Uri files = MediaStore.Files.getContentUri("external");
+        String col = Build.VERSION.SDK_INT >= 29 ? MediaStore.Files.FileColumns.RELATIVE_PATH : MediaStore.Files.FileColumns.DATA;
+        JSArray out = new JSArray();
+        try (Cursor c = cr.query(files, new String[] { MediaStore.Files.FileColumns._ID, MediaStore.Files.FileColumns.DISPLAY_NAME, col },
+                "LOWER(" + MediaStore.Files.FileColumns.DISPLAY_NAME + ") LIKE ? OR LOWER(" + MediaStore.Files.FileColumns.DISPLAY_NAME + ") LIKE ?",
+                new String[] { "%.m3u", "%.m3u8" }, null)) {
+            if (c != null) while (c.moveToNext() && out.length() < 200) {
+                String text = readText(cr, ContentUris.withAppendedId(files, c.getLong(0)));
+                if (text == null) continue;
+                JSObject pl = new JSObject();
+                pl.put("name", c.getString(1));
+                pl.put("folder", folderOf(c.getString(2)));
+                pl.put("text", text);
+                out.put(pl);
+            }
+        } catch (Exception e) { /* playlists are optional: return what we have */ }
+        JSObject result = new JSObject();
+        result.put("playlists", out);
+        call.resolve(result);
     }
 
     private static boolean isAudio(String name, String mime) {
@@ -239,7 +323,7 @@ public class MusicScannerPlugin extends Plugin {
     }
 
     /** Walks the picked folder (and sub-folders) through the Storage Access Framework and returns the songs in it. */
-    private JSArray scanTree(Uri tree, String rootRel) {
+    private JSArray scanTree(Uri tree, String rootRel, JSArray playlistsOut) {
         ContentResolver cr = getContext().getContentResolver();
         JSArray out = new JSArray();
         ArrayDeque<String[]> stack = new ArrayDeque<>();
@@ -271,6 +355,11 @@ public class MusicScannerPlugin extends Plugin {
                     String docId = c.getString(0), name = c.getString(1), mime = c.getString(2);
                     if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) {
                         stack.push(new String[] { docId, cur[1].isEmpty() ? name : cur[1] + "/" + name });
+                        continue;
+                    }
+                    if (isPlaylistFile(name, mime)) {                       // .m3u / .m3u8 next to the songs (e.g. from AM2A)
+                        String text = readText(cr, DocumentsContract.buildDocumentUriUsingTree(tree, docId));
+                        if (text != null) { JSObject pl = new JSObject(); pl.put("name", name); pl.put("folder", cur[1]); pl.put("text", text); playlistsOut.put(pl); }
                         continue;
                     }
                     if (!isAudio(name, mime)) continue;
