@@ -9,7 +9,7 @@
  *        └─ Storage (IndexedDB + localStorage)         app.js  (db*) + M0X.store
  */
 (() => {
-const M0X = window.M0X = { version: '2.3.1' };
+const M0X = window.M0X = { version: '2.3.2' };
 
 /** The single application state. Screens read from it; only the navigation controller writes to it. */
 M0X.state = { tab: 'home', sub: 'all', detail: null, ready: false };
