@@ -1,0 +1,1 @@
+Search and Android Back stability fixes. Prevents stale search focus from reopening the keyboard and avoids scroll animation conflicts when leaving Search.
