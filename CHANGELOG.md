@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.2
+- Cancel pending Search focus when navigating away, so Android Back cannot trigger a stale keyboard reopen.
+- Restore scroll position immediately when closing the keyboard or leaving Search; avoid smooth-scroll competing with keyboard resize.
+- Guard delayed Search focus by current tab and use `preventScroll`.
+- Bump app/package metadata and cache-busting script URLs to 2.3.2.
+
+
 ## 2.3.1
 - **Playlists from .m3u / .m3u8** (for example exported from Apple Music with AM2A): playlists are rebuilt inside the app from the songs you already have, and re-importing updates a playlist instead of duplicating it. See `docs/apple-music.md`.
   - Android: **Pick a folder** reads the `.m3u` files in that folder; **Scan All Music** also looks for playlists Android has indexed.

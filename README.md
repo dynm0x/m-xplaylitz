@@ -1,12 +1,18 @@
 <p align="center"><img src="icons/icon-512.png" alt="m0xplaylitz icon" width="168"></p>
 
-<h1 align="center">m0xplaylitz — Liquid Glass v2.1</h1>
+<h1 align="center">m0xplaylitz — Liquid Glass v2.3.2</h1>
 
 Offline-first Liquid Glass music player: local library, playlists, custom crossfade, sleep timer and playback speed. Web app + Android APK.
 
 > Your music. Your device. Pure Liquid Glass.
 
 m0xplaylitz plays the music you already own, wrapped in a translucent pearl interface that looks right on phone and desktop. No streaming account, no ads, no internet required.
+
+## What's new in v2.3.2
+- **Search / Android Back stability:** cancel stale search-focus timers when leaving Search, preventing the keyboard from reopening after Back or a fast tab change.
+- **Faster navigation after typing:** use immediate scroll restoration when closing the keyboard or leaving Search, avoiding a competing smooth-scroll animation.
+- **Safer focus restoration:** delayed Search focus now checks that Search is still the active tab and uses `preventScroll`.
+- Versioned script URLs, app metadata and Android package version updated to `2.3.2`.
 
 ## What's new in v2.3.1
 - Import `.m3u` playlists (Apple Music via AM2A, and other apps). Guide: `docs/apple-music.md`.

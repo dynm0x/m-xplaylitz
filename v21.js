@@ -50,18 +50,36 @@ bar.innerHTML = '<button data-t="home"><i>⌂</i><span>Home</span></button><butt
 document.body.appendChild(bar);
 bar.onclick = e => { const b = e.target.closest('[data-t]'); if (b) go(b.dataset.t); };
 const setView = v => { const b = $q(`.tab[data-view="${v}"]`); if (b) b.click(); };
+let searchFocusTimer = 0;
 function go(t, o = {}) {
   const same = S.tab === t && !S.detail && !o.force;
+  const keyboardWasOpen = document.body.classList.contains('kb21') || M0X.ui.isTyping();
   M0X.ui.dismissKeyboard(t === 'search');
-  if (same) { scrollTo({ top: 0, behavior: 'smooth' }); if (t === 'search') setTimeout(() => $('searchInput').focus(), 0); return; }
+  if (t !== 'search') { clearTimeout(searchFocusTimer); searchFocusTimer = 0; }
+  if (same) {
+    scrollTo({ top: 0, behavior: keyboardWasOpen ? 'auto' : 'smooth' });
+    if (t === 'search') {
+      clearTimeout(searchFocusTimer);
+      searchFocusTimer = setTimeout(() => {
+        if (S.tab === 'search' && document.contains($('searchInput'))) $('searchInput').focus({ preventScroll: true });
+      }, 0);
+    }
+    return;
+  }
   S.tab = t; visibleRows = 20; S.detail = null;
   TABS.forEach(x => document.body.classList.toggle('t21-' + x, x === t));
   bar.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   if (t !== 'search') $('searchInput').value = '';
   setView(t === 'home' ? S.sub : 'all');
   if (t === 'playlists') renderLib();
-  if (t === 'search') setTimeout(() => $('searchInput').focus(), 120);
-  scrollTo({ top: 0, behavior: o.force ? 'auto' : 'smooth' });
+  if (t === 'search') {
+    clearTimeout(searchFocusTimer);
+    searchFocusTimer = setTimeout(() => {
+      if (S.tab === 'search' && document.contains($('searchInput'))) $('searchInput').focus({ preventScroll: true });
+    }, 120);
+  }
+  // Avoid a smooth-scroll animation while Android is closing the keyboard or leaving Search.
+  scrollTo({ top: 0, behavior: (o.force || keyboardWasOpen || t !== 'search') ? 'auto' : 'smooth' });
 }
 sub.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; S.sub = b.dataset.v; visibleRows = 20; sub.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); setView(S.sub); };
 $('searchInput').addEventListener('input', () => document.body.classList.toggle('q21', !!$('searchInput').value.trim()));
