@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050507">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>m0xplaylitz — Your music, your world</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css?v=2.3.2">
+  <link rel="stylesheet" href="v18.css?v=2.3.2">
+  <link rel="stylesheet" href="v19.css?v=2.3.2">
+  <link rel="stylesheet" href="v20.css?v=2.3.2">
+  <link rel="stylesheet" href="v21.css?v=2.3.2">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand logo-wrap">
+        <div class="vinyl" aria-hidden="true"><div class="vinyl-center"></div><div class="vinyl-hole"></div></div>
+        <span class="logo-text"><span class="m0x">m0x</span><span class="playlitz">playlitz</span></span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="themeBtn" title="Toggle appearance" aria-label="Toggle appearance">◐</button>
+        <button class="avatar" title="Your library">M</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="main-column">
+        <div class="welcome-row">
+          <div><p class="eyebrow">YOUR SOUND. YOUR SPACE.</p><h1>Good music.<br><span class="muted">No distractions.</span></h1></div>
+          <div class="status-pill"><i></i> OFFLINE LIBRARY</div>
+        </div>
+
+        <div class="toolbar">
+          <div class="tabs" role="tablist">
+            <button class="tab active" data-view="all">All music</button>
+            <button class="tab" data-view="favorites">Favorites</button>
+            <button class="tab" data-view="recent">Recently played</button>
+            <button class="tab" data-view="playlists">Playlists</button>
+          </div>
+          <label class="search"><span>⌕</span><input id="searchInput" placeholder="Search your music..." type="search"></label>
+        </div>
+
+        <section class="feature glass">
+          <div class="feature-copy">
+            <p class="eyebrow">YOUR LIBRARY, REIMAGINED</p>
+            <h2>Every track.<br>One place.</h2>
+            <p class="subtle">Bring your favorite songs together and make every listen yours.</p>
+            <div class="feature-actions">
+              <button class="primary-btn" id="addMusicBtn">＋ Add music</button>
+              <button class="quiet-btn" id="browseBtn">Choose Music folder <span>↗</span></button>
+            </div>
+          </div>
+          <div class="orb-art"><div class="orb"></div><div class="orb-ring"></div><span>PLAY<br>YOUR<br>WORLD</span></div>
+        </section>
+
+        <div class="section-heading"><div><p class="eyebrow">MADE FOR YOUR MOOD</p><h2 id="sectionTitle">Library</h2></div><div class="library-heading-actions"><select id="sortSelect" class="tool-select sort-select" aria-label="Sort tracks"><option value="library">Library order</option><option value="newest">Newest first</option><option value="title">Title A–Z</option><option value="artist">Artist A–Z</option><option value="longest">Longest first</option></select><button class="text-btn create-playlist-btn" id="createPlaylistBtn">＋ Playlist</button><span class="count" id="trackCount">0 TRACKS</span></div></div>
+        <div class="track-list" id="trackList">
+          <div class="empty-state"><div class="empty-icon">♫</div><h3>Your music starts here</h3><p>Add a folder or choose audio files from your device.</p><button class="primary-btn" id="emptyAddBtn">Choose music</button></div>
+        </div>
+      </section>
+
+      <aside class="side-column">
+        <div class="side-heading"><p class="eyebrow">NOW PLAYING</p><span class="live-dot"></span></div>
+        <div class="now-card glass">
+          <div class="cover-wrap" id="coverWrap"><div class="cover-placeholder">♫</div></div>
+          <div class="now-meta"><p class="eyebrow">CURRENT TRACK</p><h2 id="nowTitle">Nothing playing</h2><p id="nowArtist">Choose a song to begin</p><button class="text-btn cover-edit" id="addCoverBtn" hidden>＋ Add cover art</button><button class="text-btn cover-edit" id="nowFavBtn" hidden>♡ Favorite</button></div>
+          <div class="progress-area">
+            <input id="seekBar" type="range" min="0" max="1000" value="0" aria-label="Seek">
+            <div class="time-row"><span id="currentTime">0:00</span><span id="duration">0:00</span></div>
+          </div>
+          <div class="player-controls">
+            <button class="control-btn" id="shuffleBtn" title="Shuffle">⤨</button>
+            <button class="control-btn" id="prevBtn" title="Previous">|◀</button>
+            <button class="play-btn" id="playBtn" title="Play">▶</button>
+            <button class="control-btn" id="nextBtn" title="Next">▶|</button>
+            <button class="control-btn" id="repeatBtn" title="Repeat">↻</button>
+          </div>
+          <div class="volume-row"><span>VOL</span><input id="volumeBar" type="range" min="0" max="1" step=".01" value=".8"><span id="volumeValue">80%</span></div>
+        </div>
+        <div class="crossfade-card glass">
+          <div class="crossfade-head"><div><p class="eyebrow">SEAMLESS LISTENING</p><h3>Custom crossfade</h3></div><button type="button" class="switch-wrap" id="crossfadeToggle" role="switch" aria-checked="false" aria-pressed="false" aria-label="Enable custom crossfade"><span class="switch-track" aria-hidden="true"></span></button></div>
+          <p class="subtle">Blend the end of one track into the next.</p>
+          <div class="range-label"><span>Fade duration</span><strong id="fadeValue">10 seconds</strong></div>
+          <input id="fadeRange" type="range" min="1" max="12" step="1" value="10">
+          <div class="range-ends"><span>1s</span><span>12s</span></div>
+        </div>
+        <div class="tools-card glass">
+          <div class="crossfade-head"><div><p class="eyebrow">LISTEN YOUR WAY</p><h3>Playback tools</h3></div><span class="tools-icon">◷</span></div>
+          <label class="tool-label" for="speedSelect">Playback speed</label>
+          <select id="speedSelect" class="tool-select"><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1" selected>Normal · 1×</option><option value="1.1">1.1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select>
+          <div class="sleep-row"><div><label class="tool-label" for="sleepSelect">Sleep timer</label><p class="subtle small" id="sleepStatus">Stops playback when time is up</p></div><select id="sleepSelect" class="tool-select sleep-select"><option value="0">Off</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></div>
+        </div>
+        <div class="eq-card glass">
+          <div class="crossfade-head"><div><p class="eyebrow">SHAPE YOUR SOUND</p><h3>Equalizer</h3></div><span class="tools-icon">☰</span></div>
+          <label class="tool-label" for="eqPreset">Preset</label>
+          <select id="eqPreset" class="tool-select"><option value="custom">Custom</option><option value="flat">Flat</option><option value="bass">Bass boost</option><option value="vocal">Vocal</option><option value="treble">Treble boost</option></select>
+          <div class="eq-band"><label for="eqBass">Bass</label><input id="eqBass" type="range" min="-10" max="10" step="1" value="0"><span id="eqBassVal">0 dB</span></div>
+          <div class="eq-band"><label for="eqMid">Mid</label><input id="eqMid" type="range" min="-10" max="10" step="1" value="0"><span id="eqMidVal">0 dB</span></div>
+          <div class="eq-band"><label for="eqTreble">Treble</label><input id="eqTreble" type="range" min="-10" max="10" step="1" value="0"><span id="eqTrebleVal">0 dB</span></div>
+        </div>
+        <div class="queue-card glass"><div class="queue-head"><div><p class="eyebrow">UP NEXT</p><h3>Playing queue</h3></div><button class="text-btn" id="clearQueueBtn">Clear</button></div><div id="queueList" class="queue-list"><p class="subtle small">Your queue is empty.</p></div></div>
+      </aside>
+    </main>
+
+    <footer class="bottom-player glass">
+      <div class="mini-track"><div id="miniCover" class="mini-cover">♫</div><div class="mini-info"><strong id="miniTitle">Nothing playing</strong><span id="miniArtist">Add music to start</span></div></div>
+      <div class="mini-controls"><button id="miniPrev" class="control-btn">|◀</button><button id="miniPlay" class="mini-play">▶</button><button id="miniNext" class="control-btn">▶|</button></div>
+      <div class="mini-progress"><span id="miniElapsed">0:00</span><div class="mini-line"><i id="miniProgress"></i></div><span id="miniDuration">0:00</span></div>
+      <button id="openLibrary" class="icon-btn" title="Library">▤</button>
+    </footer>
+  </div>
+
+  <input id="filePicker" type="file" accept="audio/*,.m3u,.m3u8,audio/x-mpegurl,application/vnd.apple.mpegurl" multiple hidden>
+  <input id="folderPicker" type="file" accept="audio/*" webkitdirectory directory multiple hidden>
+  <input id="coverPicker" type="file" accept="image/*" hidden>
+  <audio id="audioA" preload="metadata"></audio><audio id="audioB" preload="metadata"></audio>
+  <script src="app.js?v=2.3.2"></script>
+  <script src="v18.js?v=2.3.2"></script>
+  <script src="v19.js?v=2.3.2"></script>
+  <script src="v20.js?v=2.3.2"></script>
+  <script src="core.js?v=2.3.2"></script>
+  <script src="v21.js?v=2.3.2"></script>
+  <script src="v215.js?v=2.3.2"></script>
+  <script src="v230.js?v=2.3.2"></script>
+</body>
+</html>
