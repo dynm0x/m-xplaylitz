@@ -9,7 +9,7 @@
  *        └─ Storage (IndexedDB + localStorage)         app.js  (db*) + M0X.store
  */
 (() => {
-const M0X = window.M0X = { version: '2.3.2' };
+const M0X = window.M0X = { version: '2.3.4' };
 
 /** The single application state. Screens read from it; only the navigation controller writes to it. */
 M0X.state = { tab: 'home', sub: 'all', detail: null, ready: false };
@@ -33,6 +33,9 @@ M0X.audio = {
   get position() { const a = audios[activeDeck]; return a ? a.currentTime : 0; },
   resumeContext() { try { if (typeof audioCtx !== 'undefined' && audioCtx && audioCtx.state === 'suspended') return audioCtx.resume(); } catch { } }
 };
+
+/** Sticky message for long jobs: const done = M0X.busy('Scanning…'); ... done(); */
+M0X.busy = msg => { let t = document.querySelector('.toast21'); if (!t) { t = document.createElement('div'); t.className = 'toast21'; document.body.appendChild(t); } t.textContent = msg; t.hidden = false; return () => { t.hidden = true; }; };
 
 /** UI helpers: keyboard dismissal and focus restoration. */
 let remembered = null;

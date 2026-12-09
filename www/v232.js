@@ -1,4 +1,4 @@
-/* m0xplaylitz v2.3.2 — sleep timer (end of song / custom), playback restore, other music apps. Loads last. */
+/* m0xplaylitz v2.3.4 — sleep timer (end of song / custom), playback restore, other music apps. Loads last. */
 (() => {
 const LS = localStorage, $q = s => document.querySelector(s);
 const cap = window.Capacitor, plug = () => cap && cap.Plugins && cap.Plugins.MusicScanner;
@@ -72,5 +72,5 @@ if (st) {
 }
 
 /* build info */
-{ const v = $q('#ver21'); if (v) v.textContent = v.textContent.replace(/v2\.\d+\.\d+/, 'v2.3.2'); }
+{ const v = $q('#ver21'); if (v) v.textContent = v.textContent.replace(/v2\.\d+\.\d+/, 'v2.3.4'); }
 })();

@@ -269,31 +269,67 @@ async function scanMissingArtwork() {
     render();
   }
 }
+async function writeTrackBatch(batch) {
+  if (!batch.length) return;
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction('tracks', 'readwrite');
+    const store = tx.objectStore('tracks');
+    for (const track of batch) store.put(track);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error('Import was cancelled'));
+  });
+}
+
+async function extractImportedArtwork(pending) {
+  // Artwork is deliberately processed after the library appears, not during import.
+  for (let i = 0; i < pending.length; i++) {
+    const track = pending[i];
+    if (!track || track.artwork || !track.blob || !/\.mp3$/i.test(track.name || '')) continue;
+    try {
+      const cover = await extractId3Artwork(track.blob);
+      if (cover) { track.artwork = cover; await dbPut(track); }
+    } catch (error) { console.warn('Artwork extraction skipped:', error); }
+    if (i % 4 === 3) await new Promise(resolve => (window.requestIdleCallback ? requestIdleCallback(resolve, { timeout: 250 }) : setTimeout(resolve, 30)));
+  }
+  if (pending.some(track => track && track.artwork)) render();
+}
+
 async function addFiles(fileList, fromMusicFolder = false) {
   let selectedFiles = [...fileList];
-  if (fromMusicFolder) {
-    // Any folder works; only audio files inside it are imported.
-    selectedFiles = selectedFiles.filter(file => (file.webkitRelativePath || '').split('/').length > 1);
-  }
-  const files = selectedFiles.filter(file => !/\.m3u8?$/i.test(file.name) && (file.type.startsWith('audio/') || supported.test(file.name)));   // playlists (.m3u) are not songs
+  if (fromMusicFolder) selectedFiles = selectedFiles.filter(file => (file.webkitRelativePath || '').split('/').length > 1);
+  const files = selectedFiles.filter(file => !/\.m3u8?$/i.test(file.name) && ((file.type || '').startsWith('audio/') || supported.test(file.name)));
   if (!files.length) return;
-  for (const file of files) {
-    const existing = tracks.find(t => t.name === file.name && t.size === file.size);
-    const cover = existing?.artwork || await extractId3Artwork(file);
+
+  const existingByKey = new Map(tracks.map(track => [`${track.name}|${track.size}`, track]));
+  const artworkPending = [];
+  const batch = [];
+  const flushEvery = 100;
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    const key = `${file.name}|${file.size}`;
+    const existing = existingByKey.get(key);
     if (existing) {
       existing.blob = file;
-      existing.artwork = cover || existing.artwork || null;
       existing.lastModified = file.lastModified || existing.lastModified;
-      await dbPut(existing);
+      batch.push(existing);
+      if (!existing.artwork) artworkPending.push(existing);
     } else {
-      await dbPut({ id: makeId(), name: file.name, title: titleFrom(file.name), artist: 'Unknown artist', size: file.size, lastModified: file.lastModified || 0, blob: file, artwork: cover, added: Date.now() });
+      const created = { id: makeId(), name: file.name, title: titleFrom(file.name), artist: 'Unknown artist', size: file.size, lastModified: file.lastModified || 0, blob: file, artwork: null, added: Date.now() + i };
+      existingByKey.set(key, created);
+      batch.push(created);
+      artworkPending.push(created);
     }
+    if (batch.length >= flushEvery) { await writeTrackBatch(batch.splice(0)); await new Promise(resolve => setTimeout(resolve, 0)); }
   }
+  await writeTrackBatch(batch);
   tracks = (await dbGetAll()).sort((a, b) => (a.added || 0) - (b.added || 0));
   $('sectionTitle').textContent = 'Library';
   render();
   $('filePicker').value = '';
   $('folderPicker').value = '';
+  // Do not hold up playback or scrolling while ID3 artwork is extracted.
+  setTimeout(() => extractImportedArtwork(artworkPending), 80);
 }
 
 function createPlaylist() {
@@ -408,7 +444,7 @@ function setCrossfade(enabled) {
 function updateNow() {
   const track = tracks[currentIndex];
   if (!track) return;
-  const url = getArtworkURL(track);
+  const url = getArtworkURL(track) || getThumbURL(track);
   $('addCoverBtn').hidden = false;
   refreshFavButton();
   $('addCoverBtn').textContent = url ? 'Change cover art' : '＋ Add cover art';
@@ -665,8 +701,9 @@ function setSleepTimer(minutes) {
 async function trackSrc(track) {
   if (track.blob) return URL.createObjectURL(track.blob);
   if (!track.uri || !cap) throw new Error('This song is no longer available. Try “Find my music” again.');
-  // folder-picker songs use a document address that contains %2F: encode the % once more so Capacitor's server decodes it back
-  const addr = /documents|%2F|%3A/i.test(track.uri) ? cap.convertFileSrc(track.uri.replace(/%/g, '%25')) : cap.convertFileSrc(track.uri);
+  // Pass Android content:// and SAF document URIs to Capacitor unchanged.
+  // Double-encoding %2F / %3A breaks the document ID and makes fetch() fail.
+  const addr = cap.convertFileSrc(track.uri);
   const response = await fetch(addr);
   if (!response.ok) throw new Error('This song could not be opened. It may have been moved or deleted.');
   const data = await response.blob();
@@ -691,15 +728,33 @@ async function setDeckSource(deck, track) {
 
 async function addNativeTracks(list, prune = true) {
   const seen = new Set();
+  const byMediaId = new Map(tracks.filter(t => t.msId != null).map(t => [String(t.msId), t]));
+  const writes = [];
   for (const item of list) {
     if (!item || item.id == null || !item.uri) continue;
     seen.add(item.id);
     const name = item.name || `track-${item.id}`;
-    const existing = tracks.find(t => t.msId === item.id);
+    const existing = byMediaId.get(String(item.id));
     const fields = { uri: item.uri, mime: item.mime || '', name, title: item.title || titleFrom(name), artist: item.artist || 'Unknown artist', album: item.album || '', duration: item.duration || 0, size: item.size || 0, folder: String(item.folder || '').replace(/\/+$/, '') };
-    if (existing) { if (existing.edited) { delete fields.title; delete fields.artist; delete fields.album; } Object.assign(existing, fields); await dbPut(existing); }
-    else await dbPut({ id: makeId(), msId: item.id, lastModified: 0, blob: null, artwork: null, added: (item.added || 0) * 1000 || Date.now(), ...fields });
+    if (existing) {
+      if (existing.edited) { delete fields.title; delete fields.artist; delete fields.album; }
+      Object.assign(existing, fields);
+      writes.push(existing);
+    } else {
+      const created = { id: makeId(), msId: item.id, lastModified: 0, blob: null, artwork: null, added: (item.added || 0) * 1000 || Date.now(), ...fields };
+      writes.push(created);
+      byMediaId.set(String(item.id), created);
+    }
   }
+  // One IndexedDB transaction avoids hundreds of serial commits on large libraries.
+  if (writes.length) await new Promise((resolve, reject) => {
+    const tx = db.transaction('tracks', 'readwrite');
+    const store = tx.objectStore('tracks');
+    for (const track of writes) store.put(track);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error('Library update was cancelled'));
+  });
   // Drop songs that came from an earlier scan but are gone from the device now.
   const playingId = tracks[currentIndex]?.id;
   if (prune) for (let i = tracks.length - 1; i >= 0; i--) {
