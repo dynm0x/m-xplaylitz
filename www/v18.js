@@ -153,7 +153,7 @@ drawViz();
 /* ---------- Settings sheet: skins, blur, stats, Vault ---------- */
 const sheet = document.createElement('div'); sheet.className = 'sheet';
 sheet.innerHTML = `<div class="sheet-card glass"><h3>Settings · v2.1</h3><p class="subtle small">Liquid Glass options, listening stats and Vault backups.</p>
-<label class="tool-label">Skin</label><select id="skinSel" class="tool-select"><option value="pearl">Pearl (art colour)</option><option value="aurora">Aurora</option><option value="rose">Rose</option><option value="graphite">Graphite</option><option value="sunset">Sunset</option></select>
+<label class="tool-label">Skin</label><select id="skinSel" class="tool-select"><option value="pearl">Pearl (art colour)</option><option value="aurora">Aurora</option><option value="rose">Rose</option><option value="graphite">Graphite</option><option value="sunset">Sunset</option><option value="ocean">Ocean</option><option value="forest">Forest</option><option value="mint">Mint</option><option value="gold">Gold</option><option value="crimson">Crimson</option><option value="violet">Violet</option><option value="sakura">Sakura</option><option value="ice">Ice</option><option value="lime">Lime</option><option value="mono">Mono</option></select>
 <label class="tool-label">Glass blur</label><input id="blurRange" type="range" min="6" max="48" style="width:100%">
 <label class="tool-label">Your stats</label><div id="statBox"></div>
 <div class="row"><button class="quiet-btn" id="vaultOut">Vault backup</button><button class="quiet-btn" id="vaultIn">Restore</button><button class="primary-btn" id="setClose">Done</button></div></div>`;

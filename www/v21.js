@@ -50,36 +50,18 @@ bar.innerHTML = '<button data-t="home"><i>⌂</i><span>Home</span></button><butt
 document.body.appendChild(bar);
 bar.onclick = e => { const b = e.target.closest('[data-t]'); if (b) go(b.dataset.t); };
 const setView = v => { const b = $q(`.tab[data-view="${v}"]`); if (b) b.click(); };
-let searchFocusTimer = 0;
 function go(t, o = {}) {
   const same = S.tab === t && !S.detail && !o.force;
-  const keyboardWasOpen = document.body.classList.contains('kb21') || M0X.ui.isTyping();
   M0X.ui.dismissKeyboard(t === 'search');
-  if (t !== 'search') { clearTimeout(searchFocusTimer); searchFocusTimer = 0; }
-  if (same) {
-    scrollTo({ top: 0, behavior: keyboardWasOpen ? 'auto' : 'smooth' });
-    if (t === 'search') {
-      clearTimeout(searchFocusTimer);
-      searchFocusTimer = setTimeout(() => {
-        if (S.tab === 'search' && document.contains($('searchInput'))) $('searchInput').focus({ preventScroll: true });
-      }, 0);
-    }
-    return;
-  }
+  if (same) { scrollTo({ top: 0, behavior: 'smooth' }); if (t === 'search') setTimeout(() => $('searchInput').focus(), 0); return; }
   S.tab = t; visibleRows = 20; S.detail = null;
   TABS.forEach(x => document.body.classList.toggle('t21-' + x, x === t));
   bar.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   if (t !== 'search') $('searchInput').value = '';
   setView(t === 'home' ? S.sub : 'all');
   if (t === 'playlists') renderLib();
-  if (t === 'search') {
-    clearTimeout(searchFocusTimer);
-    searchFocusTimer = setTimeout(() => {
-      if (S.tab === 'search' && document.contains($('searchInput'))) $('searchInput').focus({ preventScroll: true });
-    }, 120);
-  }
-  // Avoid a smooth-scroll animation while Android is closing the keyboard or leaving Search.
-  scrollTo({ top: 0, behavior: (o.force || keyboardWasOpen || t !== 'search') ? 'auto' : 'smooth' });
+  if (t === 'search') setTimeout(() => $('searchInput').focus(), 120);
+  scrollTo({ top: 0, behavior: o.force ? 'auto' : 'smooth' });
 }
 sub.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; S.sub = b.dataset.v; visibleRows = 20; sub.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); setView(S.sub); };
 $('searchInput').addEventListener('input', () => document.body.classList.toggle('q21', !!$('searchInput').value.trim()));
@@ -162,6 +144,21 @@ const lib = document.createElement('section'); lib.id = 'lib21'; lib.className =
 const det = document.createElement('section'); det.id = 'plDetail21'; det.hidden = true;
 mainCol.append(lib, det);
 
+const plays = () => { try { return (JSON.parse(localStorage.getItem('m0xplaylitz-stats')) || {}).plays || {}; } catch { return {}; } };
+const SMART = { fav: ['Favorites', 'c smart-fav', '♥'], most: ['Most Played', 'c smart-most', '★'], recent: ['Recently Played', 'c smart-recent', '◷'] };
+function smartList(kind) {
+  if (kind === 'fav') return tracks.filter(t => favorites.has(t.id));
+  if (kind === 'recent') return recent.map(T).filter(Boolean);
+  if (kind === 'most') { const p = plays(); return tracks.filter(t => p[t.id] > 0).sort((a, b) => p[b.id] - p[a.id]).slice(0, 50); }
+  return [];
+}
+const artistOf = t => (t.artist && !/^unknown artist$/i.test(t.artist)) ? t.artist : 'Unknown artist';
+function folderNodes() {                                         // every folder that holds songs (and its parents) with a song count
+  const m = new Map();
+  tracks.forEach(t => { const f = String(t.folder || '').replace(/^\/+|\/+$/g, ''); if (!f) return; const parts = f.split('/'); for (let i = 1; i <= parts.length; i++) { const p = parts.slice(0, i).join('/'); m.set(p, (m.get(p) || 0) + 1); } });
+  return [...m].map(([path, count]) => ({ path, count })).sort((a, b) => (a.path.startsWith('Music') ? 0 : 1) - (b.path.startsWith('Music') ? 0 : 1) || a.path.localeCompare(b.path));
+}
+const inFolder = (t, p) => { const f = String(t.folder || '').replace(/^\/+|\/+$/g, ''); return f === p || f.startsWith(p + '/'); };
 function renderLib() {
   if (S.detail) { lib.hidden = true; det.hidden = false; return renderDetail(); }
   lib.hidden = false; det.hidden = true;
@@ -170,17 +167,24 @@ function renderLib() {
     const m = meta(); let names = Object.keys(playlists);
     if (libSort === 'az') names.sort((a, b) => a.localeCompare(b)); else if (libSort === 'recents') names.sort((a, b) => (m[b] || 0) - (m[a] || 0)); else names = names.reverse().reverse();
     const cards = [];
+    Object.entries(SMART).forEach(([k, [nm, cls, glyph]]) => { const l = smartList(k); if (tracks.length) cards.push(`<button class="pl21" data-open="${k}" data-name="${nm}"><div class="cv"><div class="cov1"><div class="${cls}">${glyph}</div></div></div><div><b>${nm}</b><span>Smart playlist • ${l.length} songs</span></div></button>`); });
     if (tracks.length) cards.push(`<button class="pl21" data-open="local" data-name="Local Files"><div class="cv">${FOLDER}</div><div><b>Local Files</b><span>Playlist • ${esc(owner())}</span></div></button>`);
     names.forEach(n => { const l = playlists[n].map(T).filter(Boolean); cards.push(`<button class="pl21" data-open="playlist" data-name="${esc(n)}"><div class="cv">${l.length ? cover(l) : '<div class="cov1"><div class="c">♫</div></div>'}</div><div><b>${esc(n)}</b><span>Playlist • ${esc(owner())}</span></div></button>`); });
     body = cards.length ? `<div class="grid21 ${libList ? 'list' : ''}">${cards.join('')}</div>` : '<p class="subtle" style="text-align:center;padding:40px 0">No playlists yet. Tap ＋ to create one.</p>';
   } else if (libPill === 'albums') {
     const g = new Map(); tracks.forEach(t => { const k = albumOf(t); (g.get(k) || g.set(k, []).get(k)).push(t); });
     body = g.size ? `<div class="grid21 ${libList ? 'list' : ''}">${[...g].map(([n, l]) => `<button class="pl21" data-open="album" data-name="${esc(n)}"><div class="cv">${cover(l)}</div><div><b>${esc(n)}</b><span>Album • ${esc(l[0].artist || 'Unknown artist')}</span></div></button>`).join('')}</div>` : '<p class="subtle" style="text-align:center;padding:40px 0">Add music to see albums.</p>';
+  } else if (libPill === 'artists') {
+    const g = new Map(); tracks.forEach(t => { const k = artistOf(t); (g.get(k) || g.set(k, []).get(k)).push(t); });
+    body = g.size ? `<div class="grid21 ${libList ? 'list' : ''}">${[...g].sort((a, b) => a[0].localeCompare(b[0])).map(([n, l]) => `<button class="pl21" data-open="artist" data-name="${esc(n)}"><div class="cv">${cover(l)}</div><div><b>${esc(n)}</b><span>Artist • ${l.length} song${l.length === 1 ? '' : 's'}</span></div></button>`).join('')}</div>` : '<p class="subtle" style="text-align:center;padding:40px 0">Add music to see artists.</p>';
+  } else if (libPill === 'folders') {
+    const ns = folderNodes();
+    body = ns.length ? `<div class="grid21 ${libList ? 'list' : ''}">${ns.map(n => `<button class="pl21" data-open="folder" data-name="${esc(n.path)}"><div class="cv">${FOLDER}</div><div><b>${esc(window.folderLabel21 ? folderLabel21(n.path) : n.path)}</b><span>${esc(n.path)} • ${n.count}</span></div></button>`).join('')}</div>` : '<p class="subtle" style="text-align:center;padding:40px 0">No folders yet. Use Settings → Pick a folder or Scan All Music.</p>';
   } else {
     body = tracks.length ? tracks.map(t => `<div class="row21" data-play="${t.id}"><div class="cv">${cover([t])}</div><div class="i"><b>${esc(t.title)}</b><span><i class="dl" style="font-style:normal;color:#1db954">↓</i> ${esc(t.artist || 'Unknown artist')}</span></div></div>`).join('') : '<p class="subtle" style="text-align:center;padding:40px 0">Nothing on this device yet.</p>';
   }
   lib.innerHTML = `<div class="lh"><h2>Your Library</h2><div><button data-a="m3u" aria-label="Import .m3u playlist" title="Import .m3u playlist">⇪</button><button data-a="search" aria-label="Search">⌕</button><button data-a="create" aria-label="Create playlist">＋</button></div></div>
-<div class="pills21">${[['playlists', 'Playlists'], ['albums', 'Albums'], ['downloaded', 'Downloaded']].map(([k, l]) => `<button data-p="${k}" class="${libPill === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+<div class="pills21">${[['playlists', 'Playlists'], ['artists', 'Artists'], ['albums', 'Albums'], ['folders', 'Folders'], ['downloaded', 'Songs']].map(([k, l]) => `<button data-p="${k}" class="${libPill === k ? 'on' : ''}">${l}</button>`).join('')}</div>
 <div class="ls"><button data-a="sort">↓↑ ${{ recents: 'Recents', az: 'A–Z', created: 'Created' }[libSort]}</button><button data-a="layout">${libList ? '▦' : '☰'}</button></div>${body}`;
 }
 lib.onclick = e => {
@@ -202,18 +206,21 @@ function dTracks() {
   if (!S.detail) return [];
   if (S.detail.kind === 'playlist') return (playlists[S.detail.name] || []).map(T).filter(Boolean);
   if (S.detail.kind === 'local') return tracks.filter(t => !window.folderFilter21 || window.folderFilter21(t));
+  if (SMART[S.detail.kind]) return smartList(S.detail.kind);
+  if (S.detail.kind === 'artist') return tracks.filter(t => artistOf(t) === S.detail.name);
+  if (S.detail.kind === 'folder') return tracks.filter(t => inFolder(t, S.detail.name));
   return tracks.filter(t => albumOf(t) === S.detail.name);
 }
 function renderDetail() {
   const list = dTracks(), isPl = S.detail.kind === 'playlist', total = list.reduce((s, t) => s + (t.duration || 0), 0), cur = tracks[currentIndex];
   det.innerHTML = `<button class="back21" data-a="back" aria-label="Back">←</button>
-<div class="dcov">${S.detail.kind === 'local' ? FOLDER : list.length ? cover(list, true) : '<div class="cov1"><div class="c">♫</div></div>'}</div>
+<div class="dcov">${S.detail.kind === 'local' || S.detail.kind === 'folder' ? FOLDER : SMART[S.detail.kind] ? `<div class="cov1"><div class="${SMART[S.detail.kind][1]}" style="font-size:72px">${SMART[S.detail.kind][2]}</div></div>` : list.length ? cover(list, true) : '<div class="cov1"><div class="c">♫</div></div>'}</div>
 <h1 class="dname">${esc(S.detail.name)}</h1>
 <div class="down"><span class="av">${esc(owner().charAt(0).toUpperCase())}</span><b>${esc(owner())}</b></div>
 <div class="dmeta">${total ? dur(total) + ' • ' : ''}${list.length} song${list.length === 1 ? '' : 's'}</div>
 <div class="dact">${isPl ? '<button class="addm21" data-a="add"><i>+</i> Add music</button>' : S.detail.kind === 'local' && window.localTabs21 ? window.localTabs21() : '<span></span>'}<div class="dplay"><button class="shuf21 ${shuf ? 'on' : ''}" data-a="shuf" aria-label="Shuffle">⤨</button><button class="play21" data-a="play" aria-label="Play">▶</button></div></div>
 ${isPl ? `<div class="tools21"><button data-a="add">+ Add</button><button data-a="edit">${editMode ? '✓ Done' : '☰ Edit'}</button><button data-a="sort">⇅ Sort</button><button data-a="rename">✎ Name &amp; details</button><button data-a="more">⋮ More</button></div>` : ''}
-${S.detail.kind === 'local' && list.length ? '<div class="tools21"><button data-a="savepl">＋ Save as playlist</button></div>' : ''}
+${!isPl && list.length ? '<div class="tools21"><button data-a="savepl">＋ Save as playlist</button></div>' : ''}
 <div class="dsongs">${list.length ? list.map((t, i) => `<div class="srow ${cur && cur.id === t.id ? 'playing' : ''}" data-id="${esc(t.id)}"><div class="cv">${cover([t])}</div><div class="i"><b>${esc(t.title)}</b><span><i class="dl" style="font-style:normal">↓</i> ${esc(t.artist || 'Unknown artist')}${S.detail.kind === 'local' && t.folder ? ' • 📁 ' + esc(window.folderLabel21(t.folder)) : ''}</span></div>${editMode && isPl ? `<button data-s="up" data-i="${i}">↑</button><button data-s="dn" data-i="${i}">↓</button><button data-s="rm" data-i="${i}">−</button>` : '<button data-s="menu" aria-label="More">⋮</button>'}</div>`).join('') : '<p class="subtle" style="text-align:center;padding:30px 0">No songs yet.' + (isPl ? ' Tap “Add music”.' : '') + '</p>'}</div>`;
 }
 function playList(ids, start) {
@@ -229,7 +236,7 @@ det.onclick = e => {
   const b = e.target.closest('button,.srow'); if (!b) return; if (b.dataset.lf !== undefined) return window.selectLocalFilter21(b.dataset.lf); const a = b.dataset.a, n = S.detail.name, ids = playlists[n];
   if (a === 'back') { S.detail = null; editMode = false; return renderLib(); }
   if (a === 'savepl') {
-    const base = window.folderLabel21 && sel21() ? window.folderLabel21(sel21()) : 'Local Files'; let nm = (prompt('Playlist name:', base) || '').trim(); if (!nm) return;
+    const base = S.detail.kind === 'local' ? (window.folderLabel21 && sel21() ? window.folderLabel21(sel21()) : 'Local Files') : S.detail.kind === 'folder' ? (window.folderLabel21 ? folderLabel21(S.detail.name) : S.detail.name) : S.detail.name; let nm = (prompt('Playlist name:', base) || '').trim(); if (!nm) return;
     if (playlists[nm]) nm += ' ' + (Object.keys(playlists).length + 1);
     playlists[nm] = dTracks().map(t => t.id); savePlaylists(); touch(nm); toast(`Playlist “${nm}” saved (${playlists[nm].length} songs)`); S.detail = { kind: 'playlist', name: nm }; return renderLib();
   }
