@@ -22,6 +22,8 @@ jobs:
           mkdir -p "$PKG_DIR" && cp android-plugin/*.java "$PKG_DIR/"
           sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />#' android/app/src/main/AndroidManifest.xml
           sed -i '0,/<activity/s//<activity android:hardwareAccelerated="true" android:enableOnBackInvokedCallback="false" android:screenOrientation="portrait"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#    <queries>\n        <package android:name="com.spotify.music" />\n        <package android:name="com.apple.android.music" />\n        <package android:name="com.google.android.apps.youtube.music" />\n    </queries>\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          grep -q 'com.spotify.music' android/app/src/main/AndroidManifest.xml
           RES=android/app/src/main/res
           bash scripts/install-icons.sh "$RES" android/app/src/main/AndroidManifest.xml
           # v2.3.2: transparent system bars, no forced contrast, draw into the cutout; portrait splash replaces the stock one

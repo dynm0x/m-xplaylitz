@@ -39,7 +39,7 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@v3
 
       - name: Sync web files into www
         run: bash scripts/sync-www.sh
@@ -57,6 +57,8 @@ jobs:
           cp android-plugin/MusicScannerPlugin.java android-plugin/MainActivity.java "$PKG_DIR/"
           sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />#' android/app/src/main/AndroidManifest.xml
           sed -i '0,/<activity/s//<activity android:hardwareAccelerated="true" android:enableOnBackInvokedCallback="false" android:screenOrientation="portrait"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#    <queries>\n        <package android:name="com.spotify.music" />\n        <package android:name="com.apple.android.music" />\n        <package android:name="com.google.android.apps.youtube.music" />\n    </queries>\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          grep -q 'com.spotify.music' android/app/src/main/AndroidManifest.xml
           grep -q READ_MEDIA_AUDIO android/app/src/main/AndroidManifest.xml
 
       - name: Add app icon
