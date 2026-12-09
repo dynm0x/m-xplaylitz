@@ -1,19 +1,11 @@
 # Changelog
 
-## v2.3.2 — Album artwork fix
-- Android MusicScanner reads shared album artwork from MediaStore, allowing tracks from the same album to display the same cover.
-- Artwork is passed to the offline library as a WebView-safe data URL.
-- Existing artwork is preserved when a later scan does not return a cover.
-- Selected-track artwork updates the full player and mini-player together.
-
-# Changelog
-
 ## 2.3.2
-- Cancel pending Search focus when navigating away, so Android Back cannot trigger a stale keyboard reopen.
-- Restore scroll position immediately when closing the keyboard or leaving Search; avoid smooth-scroll competing with keyboard resize.
-- Guard delayed Search focus by current tab and use `preventScroll`.
-- Bump app/package metadata and cache-busting script URLs to 2.3.2.
-
+- **Library** now has Playlists | Artists | Albums | Folders | Songs. Smart playlists (Favorites, Most Played, Recently Played) sit at the top of Playlists. Any artist, album, folder or smart list can be saved as a playlist.
+- **Sleep timer:** new "End of current song" (no crossfade into the next song, playback pauses at the end) and "Custom…" minutes (1 to 600).
+- **Themes:** 15 skins (10 new: Ocean, Forest, Mint, Gold, Crimson, Violet, Sakura, Ice, Lime, Mono) on top of light and dark.
+- **Playback restore:** the last song, position and queue come back after a restart, paused; tap play to continue.
+- **Other music apps:** Settings → Open Spotify / Apple Music / YouTube Music. Installed: it launches. Not installed: Play Store, then the web page. The build adds the `<queries>` entry Android 11+ needs to see those apps.
 
 ## 2.3.1
 - **Playlists from .m3u / .m3u8** (for example exported from Apple Music with AM2A): playlists are rebuilt inside the app from the songs you already have, and re-importing updates a playlist instead of duplicating it. See `docs/apple-music.md`.
