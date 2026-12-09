@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.3.4
+- **Large folder scans:** removed the hard 3,000-song cutoff from Android SAF folder traversal. Very large folders can still take time and require available memory, but scanning no longer silently stops at that fixed limit.
+- **Faster imports:** browser file/folder imports now write in batches of 100 instead of committing every song separately. Existing tracks are indexed once to avoid repeatedly searching the entire library.
+- **Artwork no longer blocks import:** the library is saved and rendered first; MP3 artwork extraction runs afterward in the background with periodic idle yields.
+- **Safer audio filtering:** tolerate files whose browser MIME type is empty and use the filename extension as a fallback.
+
+## 2.3.3
+Built on the "fixed folder playback" zip (single-transaction library update, SAF addresses passed to Capacitor unchanged).
+- **Album art before play:** covers are now read from the music files in the background (Android: `loadThumbnail`, then the picture inside the file), visible songs first, and saved. Lists, albums, artists, folders, Home and the mini player show the picture immediately instead of a blank until the song plays. Covers are saved, so this happens once.
+- **Folder scan:** songs Android has already indexed get their title, artist, album and length from Android's index (fast, no per-file opening); a "Reading your folder…" / "Scanning your music…" message stays on screen until the scan finishes.
+- **Scroll:** fixed a jump of the whole list (the placeholder size for off-screen rows was 20 px too tall, so the page height changed while scrolling); the page-wide touch listener no longer blocks scrolling; rows no longer each get their own GPU layer.
+- **Taps:** no tap delay or highlight flash, a small press effect, and the mini player and playing row react instantly while the audio loads.
+- **Full-screen player:** one blur layer instead of three, passive touch handling, GPU hints only while it animates.
+- Cover pictures fade in instead of popping in.
+
 ## 2.3.2
 - **Library** now has Playlists | Artists | Albums | Folders | Songs. Smart playlists (Favorites, Most Played, Recently Played) sit at the top of Playlists. Any artist, album, folder or smart list can be saved as a playlist.
 - **Sleep timer:** new "End of current song" (no crossfade into the next song, playback pauses at the end) and "Custom…" minutes (1 to 600).

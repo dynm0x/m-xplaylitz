@@ -72,8 +72,8 @@ const shell = $q('.app-shell');
 shell.addEventListener('touchstart', e => { const t = e.touches[0]; swiping = false; sw = { x: t.clientX, y: t.clientY, t: Date.now(), ok: t.clientX > 40 && !e.target.closest('input,select,textarea,.pick19,.q19,.pills21,.tools21,.sub21,.lf21,.bs21') }; }, { passive: true });
 shell.addEventListener('touchmove', e => {
   if (!sw || !sw.ok) return; const t = e.touches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
-  if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy) * 1.5) { swiping = true; if (e.cancelable) e.preventDefault(); }   // tab swipe, not a scroll
-}, { passive: false });
+  if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy) * 1.5) swiping = true;                                           // tab swipe, not a scroll
+}, { passive: true });
 shell.addEventListener('touchend', e => {
   if (!sw || !sw.ok || !swiping) { sw = null; return; } const dx = e.changedTouches[0].clientX - sw.x;
   if (Math.abs(dx) > 80 && Date.now() - sw.t < 500) { const i = Math.max(0, Math.min(TABS.length - 1, TABS.indexOf(S.tab) + (dx < 0 ? 1 : -1))); if (TABS[i] !== S.tab) { go(TABS[i]); if (navigator.vibrate) navigator.vibrate(10); } }
@@ -137,7 +137,7 @@ const meta = () => { try { return JSON.parse(LS.getItem(P + 'pl-meta') || '{}');
 const touch = n => { const m = meta(); m[n] = Date.now(); LS.setItem(P + 'pl-meta', JSON.stringify(m)); };
 const albumOf = t => t.album || 'Unknown album';
 const dur = s => { const h = Math.floor(s / 3600), m = Math.round(s % 3600 / 60); return h ? `${h}h ${m}min` : `${m} min`; };
-const tile = (t, big) => { const u = t && (big ? getArtworkURL(t) : getThumbURL(t)); return u ? `<div class="c" style="background-image:url('${u}')"></div>` : '<div class="c">♫</div>'; };
+const tile = (t, big) => { const u = t && (big ? (getArtworkURL(t) || getThumbURL(t)) : getThumbURL(t)); return u ? `<div class="c" style="background-image:url('${u}')"></div>` : '<div class="c">♫</div>'; };
 const cover = (list, big) => list.length >= 4 ? `<div class="cov4">${list.slice(0, 4).map(t => tile(t, big)).join('')}</div>` : `<div class="cov1">${tile(list.find(x => getThumbURL(x)) || list[0], big)}</div>`;
 const FOLDER = '<div class="cov1"><div class="c folder"><svg viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg></div></div>';
 const lib = document.createElement('section'); lib.id = 'lib21'; lib.className = 'lib21';
@@ -327,8 +327,8 @@ np.addEventListener('touchstart', e => { const t = e.touches[0]; g = { edge: t.c
 np.addEventListener('touchmove', e => {                      // swipe-back: drag from the left edge
   if (!g || g.skip || !g.edge) return; const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
   if (!g.drag && dx > 10 && dx > Math.abs(dy) * 1.2) g.drag = true;
-  if (g.drag) { if (e.cancelable) e.preventDefault(); g.dx = Math.max(0, dx); np.style.transition = 'none'; np.style.transform = `translateX(${g.dx}px)`; }
-}, { passive: false });
+  if (g.drag) { g.dx = Math.max(0, dx); np.style.transition = 'none'; np.style.transform = `translateX(${g.dx}px)`; }
+}, { passive: true });
 np.addEventListener('touchend', e => {
   if (g && g.drag) {
     const w = innerWidth, done = g.dx > w * 0.35; g = null; np.style.transition = 'transform .25s ease'; np.style.transform = done ? `translateX(${w}px)` : '';

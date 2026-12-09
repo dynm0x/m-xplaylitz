@@ -50,7 +50,8 @@ body.kb21 .bar21,body.kb21 .bottom-player{display:none}
 /* ===== Lighter rendering (90Hz): blur only on bar, sheets, mini player ===== */
 .glass,.track-row,.q19 button,.search,.tool-select,.empty-state,.tabs,.np-chip{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .bottom-player.glass,.sheet-card.glass{-webkit-backdrop-filter:blur(20px) saturate(1.4)!important;backdrop-filter:blur(20px) saturate(1.4)!important}
-.track-row,.srow,.row21,.pl21{content-visibility:auto;contain-intrinsic-size:auto 76px}
+.track-row{content-visibility:auto;contain-intrinsic-size:auto 40px}   /* content box: 60px row - 20px padding and border */
+.srow,.row21{content-visibility:auto;contain-intrinsic-size:auto 52px}      /* 68px row - 16px padding */
 .track-row{contain:layout paint style}
 .track-row.playing{background:#e4f3ed;border-color:#b9e0d0}
 .dark .track-row.playing{background:#1a4a3a;border-color:#2a6a50}
@@ -220,7 +221,6 @@ body.dark .sub21 button,body.dark .pills21 button,body.dark .tools21 button{back
 
 /* ===== v2.3.0: scrolling without extra layout work ===== */
 #trackList,.dsongs,.grid21{contain:layout style}
-.track-row img,.srow .c,.pl21 .c{content-visibility:auto}
 html{scroll-behavior:auto}                       /* programmatic scrolls ask for smooth themselves */
 .np-bg,.np-dim{contain:strict}
 
@@ -232,3 +232,26 @@ html{scroll-behavior:auto}                       /* programmatic scrolls ask for
 body[data-skin=ocean]{--accent:#2f8cff}body[data-skin=forest]{--accent:#2f9e63}body[data-skin=mint]{--accent:#2ec4a0}
 body[data-skin=gold]{--accent:#d4a017}body[data-skin=crimson]{--accent:#d62839}body[data-skin=violet]{--accent:#8b5cf6}
 body[data-skin=sakura]{--accent:#f472b6}body[data-skin=ice]{--accent:#7dd3fc}body[data-skin=lime]{--accent:#84cc16}body[data-skin=mono]{--accent:#e5e7eb}
+
+/* ===== v2.3.3: smooth taps, scroll and full-screen player ===== */
+*{-webkit-tap-highlight-color:transparent}
+button,[role=button],.track-row,.srow,.row21,.pl21,.q19 button,.bar21 button,.hs21,select,label{touch-action:manipulation}
+button,.track-row,.pl21,.q19 button{-webkit-user-select:none;user-select:none}
+button{transition:transform .12s ease,background-color .15s ease,opacity .15s ease}
+button:active:not(:disabled){transform:scale(.96)}
+.bar21 button:active{transform:scale(.92)}
+.track-row.playing,.srow.playing{transition:background-color .2s ease}
+.track-thumb img,.cv img,.mini-cover img{animation:artIn .25s ease both}
+.c{animation:artIn .25s ease both}@keyframes artIn{from{opacity:0}to{opacity:1}}
+body.loading21 .mini-play,body.loading21 #miniPlay{opacity:.6}
+html,body{overscroll-behavior-x:none}
+/* full-screen player: one blur layer instead of three, GPU-friendly animation */
+.np{touch-action:pan-y;will-change:transform}
+.np.open{will-change:auto}
+.np-pill{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(34,34,38,.62)!important}
+.np-sheet{will-change:transform;-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(16,16,18,.9)}
+.np-sheet.open{-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
+.np-bg{will-change:auto;transform:translateZ(0)}
+.np-panel,.np-sheet .np-panel{-webkit-overflow-scrolling:touch}
+#npSeek{touch-action:none}
+.sheet-card,.bs21-card{will-change:transform}

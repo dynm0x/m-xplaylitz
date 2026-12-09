@@ -8,6 +8,14 @@ Offline-first Liquid Glass music player: local library, playlists, custom crossf
 
 m0xplaylitz plays the music you already own, wrapped in a translucent pearl interface that looks right on phone and desktop. No streaming account, no ads, no internet required.
 
+## What's new in v2.3.4
+- Large Android folder scans no longer stop at 3,000 songs.
+- File/folder imports use 100-track database batches and show the library before background artwork extraction finishes.
+- Improved handling of audio files with missing browser MIME types.
+
+## What's new in v2.3.3
+- Album covers show before a song is played; folder scan reads tags from Android's index; smoother scrolling, taps and full-screen player.
+
 ## What's new in v2.3.2
 - Library: Artists, Folders and smart playlists (Favorites, Most Played, Recently Played).
 - Sleep timer: end of current song and custom minutes. 15 skins. Playback restore after restart.
