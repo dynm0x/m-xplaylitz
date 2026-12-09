@@ -39,7 +39,7 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@v3
 
       - name: Sync web files into www
         run: bash scripts/sync-www.sh
@@ -65,7 +65,7 @@ jobs:
         run: |
           RES=android/app/src/main/res
           bash scripts/install-icons.sh "$RES" android/app/src/main/AndroidManifest.xml
-          # v2.3.2: transparent system bars, no forced contrast, draw into the cutout; portrait splash replaces the stock one
+          # v2.3.4: transparent system bars, no forced contrast, draw into the cutout; portrait splash replaces the stock one
           sed -i '/name="AppTheme.NoActionBar"/,/<\/style>/ s#</style>#    <item name="android:statusBarColor">@android:color/transparent</item>\n    <item name="android:navigationBarColor">@android:color/transparent</item>\n    <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>\n    <item name="android:enforceStatusBarContrast">false</item>\n    <item name="android:enforceNavigationBarContrast">false</item>\n</style>#' "$RES/values/styles.xml"
           find "$RES" -path '*drawable-*' -name 'splash.png' -delete
           test -f "$RES/mipmap-xxxhdpi/ic_launcher_foreground.png"
@@ -83,6 +83,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: m0xplaylitz-v2.3.2-android-debug
+          name: m0xplaylitz-v2.3.4-android-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
