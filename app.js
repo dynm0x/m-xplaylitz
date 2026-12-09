@@ -665,8 +665,9 @@ function setSleepTimer(minutes) {
 async function trackSrc(track) {
   if (track.blob) return URL.createObjectURL(track.blob);
   if (!track.uri || !cap) throw new Error('This song is no longer available. Try “Find my music” again.');
-  // folder-picker songs use a document address that contains %2F: encode the % once more so Capacitor's server decodes it back
-  const addr = /documents|%2F|%3A/i.test(track.uri) ? cap.convertFileSrc(track.uri.replace(/%/g, '%25')) : cap.convertFileSrc(track.uri);
+  // Pass Android content:// and SAF document URIs to Capacitor unchanged.
+  // Double-encoding %2F / %3A breaks the document ID and makes fetch() fail.
+  const addr = cap.convertFileSrc(track.uri);
   const response = await fetch(addr);
   if (!response.ok) throw new Error('This song could not be opened. It may have been moved or deleted.');
   const data = await response.blob();
@@ -691,15 +692,33 @@ async function setDeckSource(deck, track) {
 
 async function addNativeTracks(list, prune = true) {
   const seen = new Set();
+  const byMediaId = new Map(tracks.filter(t => t.msId != null).map(t => [String(t.msId), t]));
+  const writes = [];
   for (const item of list) {
     if (!item || item.id == null || !item.uri) continue;
     seen.add(item.id);
     const name = item.name || `track-${item.id}`;
-    const existing = tracks.find(t => t.msId === item.id);
+    const existing = byMediaId.get(String(item.id));
     const fields = { uri: item.uri, mime: item.mime || '', name, title: item.title || titleFrom(name), artist: item.artist || 'Unknown artist', album: item.album || '', duration: item.duration || 0, size: item.size || 0, folder: String(item.folder || '').replace(/\/+$/, '') };
-    if (existing) { if (existing.edited) { delete fields.title; delete fields.artist; delete fields.album; } Object.assign(existing, fields); await dbPut(existing); }
-    else await dbPut({ id: makeId(), msId: item.id, lastModified: 0, blob: null, artwork: null, added: (item.added || 0) * 1000 || Date.now(), ...fields });
+    if (existing) {
+      if (existing.edited) { delete fields.title; delete fields.artist; delete fields.album; }
+      Object.assign(existing, fields);
+      writes.push(existing);
+    } else {
+      const created = { id: makeId(), msId: item.id, lastModified: 0, blob: null, artwork: null, added: (item.added || 0) * 1000 || Date.now(), ...fields };
+      writes.push(created);
+      byMediaId.set(String(item.id), created);
+    }
   }
+  // One IndexedDB transaction avoids hundreds of serial commits on large libraries.
+  if (writes.length) await new Promise((resolve, reject) => {
+    const tx = db.transaction('tracks', 'readwrite');
+    const store = tx.objectStore('tracks');
+    for (const track of writes) store.put(track);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error('Library update was cancelled'));
+  });
   // Drop songs that came from an earlier scan but are gone from the device now.
   const playingId = tracks[currentIndex]?.id;
   if (prune) for (let i = tracks.length - 1; i >= 0; i--) {
