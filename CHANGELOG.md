@@ -1,3 +1,9 @@
+## 2.3.7
+- Playlist cards now use a stable per-playlist editorial typography style and 2×2 artwork collage when no custom cover is selected.
+- Most Played is scoped to Home only; Search and Library no longer show the listening charts.
+- Added dedicated Home / Search / Library / Settings bottom navigation for mobile.
+- Preserved custom playlist cover photo support and existing playback history.
+
 # Changelog
 
 ## 2.3.5
