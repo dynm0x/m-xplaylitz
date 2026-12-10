@@ -1,0 +1,2 @@
+- Album covers for MP3, M4A, FLAC, Ogg and WAV files
+- Covers shown in the library and Now Playing
