@@ -1,4 +1,4 @@
-/* m0xplaylitz v2.3.4 — album art before play, instant tap feedback, smoother everything. Loads last. */
+/* m0xplaylitz v2.3.3 — album art before play, instant tap feedback, smoother everything. Loads last. */
 (() => {
 const $q = s => document.querySelector(s), $a = s => [...document.querySelectorAll(s)];
 const cap = window.Capacitor, plug = () => cap && cap.Plugins && cap.Plugins.MusicScanner;

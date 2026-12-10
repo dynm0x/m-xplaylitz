@@ -101,7 +101,7 @@ async function thumbs() {
   if (thumbBusy) return; thumbBusy = true; let changed = false;
   try {
     for (const t of tracks) {
-      const u = getArtworkURL(t); if (!u) continue;
+      if (!t.artwork) continue; const u = getArtworkURL(t); if (!u) continue;
       const key = (t.artwork && (t.artwork.size || String(t.artwork).length)) || 0;
       if (t.thumb && t.thumbFor === key) continue;
       const b = await makeThumb(u); if (b) { const old = t.thumb; t.thumb = b; t.thumbFor = key; await dbPut(t); if (old instanceof Blob && thumbURLs.has(old)) { URL.revokeObjectURL(thumbURLs.get(old)); thumbURLs.delete(old); } changed = true; }
