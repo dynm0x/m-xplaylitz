@@ -1,5 +1,5 @@
 name: Release
-# Tag a version (git tag v2.3.3 && git push --tags) to build the APK and publish a GitHub Release.
+# Tag a version (git tag v2.3.5 && git push --tags) to build the APK and publish a GitHub Release.
 on:
   push:
     tags: [ 'v*' ]
@@ -26,7 +26,7 @@ jobs:
           grep -q 'com.spotify.music' android/app/src/main/AndroidManifest.xml
           RES=android/app/src/main/res
           bash scripts/install-icons.sh "$RES" android/app/src/main/AndroidManifest.xml
-          # v2.3.3: transparent system bars, no forced contrast, draw into the cutout; portrait splash replaces the stock one
+          # v2.3.5: transparent system bars, no forced contrast, draw into the cutout; portrait splash replaces the stock one
           sed -i '/name="AppTheme.NoActionBar"/,/<\/style>/ s#</style>#    <item name="android:statusBarColor">@android:color/transparent</item>\n    <item name="android:navigationBarColor">@android:color/transparent</item>\n    <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>\n    <item name="android:enforceStatusBarContrast">false</item>\n    <item name="android:enforceNavigationBarContrast">false</item>\n</style>#' "$RES/values/styles.xml"
           find "$RES" -path '*drawable-*' -name 'splash.png' -delete
       - run: npx cap sync android && cd android && chmod +x gradlew && ./gradlew assembleDebug
