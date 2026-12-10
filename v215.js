@@ -266,5 +266,5 @@ window.pickM3U21 = () => m3uInput.click();
 
 /* build info (so you can tell at a glance whether the APK is the new one) */
 { const native = !!(cap && cap.isNativePlatform && cap.isNativePlatform()), v = $q('#ver21');
-  if (v) v.textContent = `m0xplaylitz v2.3.4 · ${native ? `Android app · bridge ${window.M0xNative ? '✓' : '✗'} · scanner ${plug() ? '✓' : '✗'}` : 'Browser'}`; }
+  if (v) v.textContent = `m0xplaylitz v2.3.5 · ${native ? `Android app · bridge ${window.M0xNative ? '✓' : '✗'} · scanner ${plug() ? '✓' : '✗'}` : 'Browser'}`; }
 })();

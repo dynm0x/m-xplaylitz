@@ -1,10 +1,14 @@
 # Changelog
 
-## 2.3.4
-- **Large folder scans:** removed the hard 3,000-song cutoff from Android SAF folder traversal. Very large folders can still take time and require available memory, but scanning no longer silently stops at that fixed limit.
-- **Faster imports:** browser file/folder imports now write in batches of 100 instead of committing every song separately. Existing tracks are indexed once to avoid repeatedly searching the entire library.
-- **Artwork no longer blocks import:** the library is saved and rendered first; MP3 artwork extraction runs afterward in the background with periodic idle yields.
-- **Safer audio filtering:** tolerate files whose browser MIME type is empty and use the filename extension as a fallback.
+## 2.3.5
+Cover art: tracks that showed a blank picture now show their embedded cover. (2.3.4 was not released; this follows the 2.3.3 build.)
+- **New cover reader (`coverart.js`)** for MP3 and WAV (ID3v2.2, 2.3 and 2.4), M4A / MP4 / M4B, FLAC (also with an ID3 prefix) and Ogg Vorbis / Opus. On a test set of 18 files the old reader found 7 pictures correctly; the new one found all 18.
+  - Fixed ID3 cases the old reader missed: tag-wide and per-frame unsynchronisation, v2.4 data-length-indicator frames, v2.4 tags with plain (non synch-safe) frame sizes, and files with several pictures (the front cover is preferred over the back cover or an icon).
+  - Only the tag is read, never the first 24 MB of the file.
+- **Every format, not just `.mp3`:** the picture is read when a file is imported, when a song starts playing, and in a one-time pass at start-up for songs that had none (each song is checked once and remembered).
+- **Android:** if the app cannot read a file's picture, Android is asked for it (800 px when the song plays); small covers for the whole library still load in the background (2.3.3).
+- **Now Playing and the lock screen** use the small saved cover while the large one is still loading, instead of an empty frame.
+- Covers are cached as 200 px thumbnails and as the full picture; replaced pictures release their memory.
 
 ## 2.3.3
 Built on the "fixed folder playback" zip (single-transaction library update, SAF addresses passed to Capacitor unchanged).

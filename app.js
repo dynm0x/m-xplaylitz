@@ -85,7 +85,7 @@ function releaseArt(track) {                  // free object URLs of a track's a
 }
 function getArtworkURL(track) {
   const art = track && track.artwork;
-  if (!art) return '';
+  if (!art) { const th = track && track.thumb; if (th instanceof Blob) { if (!thumbURLs.has(th)) thumbURLs.set(th, URL.createObjectURL(th)); return thumbURLs.get(th); } return ''; }
   if (typeof art === 'string') return art;
   if (art instanceof Blob) {
     if (!artworkURLs.has(art)) artworkURLs.set(art, URL.createObjectURL(art));
@@ -156,79 +156,9 @@ function setupMediaSession() {
 }
 
 // Read APIC (ID3v2.3/v2.4) and PIC (ID3v2.2) embedded MP3 artwork.
-async function extractId3Artwork(fileOrBlob) {
-  try {
-    const blob = fileOrBlob;
-    if (!blob || blob.size < 16) return null;
-    const buffer = await blob.slice(0, Math.min(blob.size, 24 * 1024 * 1024)).arrayBuffer();
-    const bytes = new Uint8Array(buffer);
-    if (String.fromCharCode(...bytes.slice(0, 3)) !== 'ID3') return null;
-    const version = bytes[3];
-    if (![2, 3, 4].includes(version)) return null;
-    const tagSize = ((bytes[6] & 0x7f) << 21) | ((bytes[7] & 0x7f) << 14) | ((bytes[8] & 0x7f) << 7) | (bytes[9] & 0x7f);
-    const end = Math.min(bytes.length, 10 + tagSize);
-    let pos = 10;
-    // Skip an optional ID3 extended header before reading frames.
-    if (bytes[5] & 0x40) {
-      if (version === 3 && pos + 4 <= end) {
-        const extSize = (bytes[pos] * 0x1000000) + (bytes[pos + 1] << 16) + (bytes[pos + 2] << 8) + bytes[pos + 3];
-        pos += 4 + extSize;
-      } else if (version === 4 && pos + 4 <= end) {
-        const extSize = ((bytes[pos] & 0x7f) << 21) | ((bytes[pos + 1] & 0x7f) << 14) | ((bytes[pos + 2] & 0x7f) << 7) | (bytes[pos + 3] & 0x7f);
-        pos += extSize;
-      }
-    }
-    while (pos < end) {
-      const headerSize = version === 2 ? 6 : 10;
-      if (pos + headerSize > end) break;
-      const frameId = String.fromCharCode(...bytes.slice(pos, pos + (version === 2 ? 3 : 4)));
-      if (!frameId.trim() || frameId.charCodeAt(0) === 0) break;
-      let frameSize;
-      if (version === 2) {
-        frameSize = (bytes[pos + 3] << 16) | (bytes[pos + 4] << 8) | bytes[pos + 5];
-      } else if (version === 4) {
-        frameSize = ((bytes[pos + 4] & 0x7f) << 21) | ((bytes[pos + 5] & 0x7f) << 14) | ((bytes[pos + 6] & 0x7f) << 7) | (bytes[pos + 7] & 0x7f);
-      } else {
-        frameSize = (bytes[pos + 4] * 0x1000000) + (bytes[pos + 5] << 16) + (bytes[pos + 6] << 8) + bytes[pos + 7];
-      }
-      const bodyStart = pos + headerSize;
-      const bodyEnd = bodyStart + frameSize;
-      if (!Number.isFinite(frameSize) || frameSize <= 0 || bodyEnd > end) break;
-      if ((version === 2 && frameId === 'PIC') || (version !== 2 && frameId === 'APIC')) {
-        let i = bodyStart;
-        const encoding = bytes[i++];
-        let mime = 'image/jpeg';
-        if (version === 2) {
-          const fmt = String.fromCharCode(...bytes.slice(i, i + 3));
-          i += 3;
-          mime = fmt === 'PNG' ? 'image/png' : 'image/jpeg';
-        } else {
-          const mimeStart = i;
-          while (i < bodyEnd && bytes[i] !== 0) i++;
-          const mimeText = new TextDecoder('ascii').decode(bytes.slice(mimeStart, i));
-          if (mimeText && mimeText.startsWith('image/')) mime = mimeText;
-          i++;
-        }
-        i++; // picture type
-        if (encoding === 1 || encoding === 2) {
-          while (i + 1 < bodyEnd && !(bytes[i] === 0 && bytes[i + 1] === 0)) i += 2;
-          i += 2;
-        } else {
-          while (i < bodyEnd && bytes[i] !== 0) i++;
-          i++;
-        }
-        if (i < bodyEnd) {
-          const imageData = buffer.slice(i, bodyEnd);
-          if (imageData.byteLength > 100) return new Blob([imageData], { type: mime });
-        }
-      }
-      pos = bodyEnd;
-    }
-  } catch (error) {
-    console.warn('Album art extraction failed:', error);
-  }
-  return null;
-}
+// Reads the embedded picture of any supported format (MP3, M4A, FLAC, Ogg/Opus, WAV): see coverart.js
+async function extractId3Artwork(fileOrBlob) { return window.extractCover ? window.extractCover(fileOrBlob) : null; }
+function base64ToBlob(b64, type = 'image/jpeg') { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type }); }
 
 async function initAudio() {
   if (!audioCtx) {
@@ -257,79 +187,46 @@ async function loadLibrary() {
   if (isNativeApp && localStorage.getItem('m0xplaylitz-autoscan') === '1') scanDeviceMusic({ silent: true });
 }
 async function scanMissingArtwork() {
-  let changed = false;
+  let checked; try { checked = new Set(JSON.parse(localStorage.getItem('m0xplaylitz-art2') || '[]')); } catch { checked = new Set(); }
+  let changed = false, dirty = false;
   for (const track of tracks) {
-    if (!track.artwork && track.blob && /\.mp3$/i.test(track.name || '')) {
-      const cover = await extractId3Artwork(track.blob);
-      if (cover) { track.artwork = cover; await dbPut(track); changed = true; }
-    }
+    if (track.artwork || !track.blob || track.artV === 2 || checked.has(track.id)) continue;
+    const cover = await extractId3Artwork(track.blob);
+    checked.add(track.id); dirty = true;
+    if (cover) { track.artwork = cover; delete track.thumb; delete track.thumbFor; await dbPut(track); changed = true; }
+    await new Promise(resolve => setTimeout(resolve, 0));              // never hog the screen
   }
+  if (dirty) { try { localStorage.setItem('m0xplaylitz-art2', JSON.stringify([...checked])); } catch { } }
   if (changed) {
     if (currentIndex >= 0) updateNow();
     render();
   }
 }
-async function writeTrackBatch(batch) {
-  if (!batch.length) return;
-  await new Promise((resolve, reject) => {
-    const tx = db.transaction('tracks', 'readwrite');
-    const store = tx.objectStore('tracks');
-    for (const track of batch) store.put(track);
-    tx.oncomplete = resolve;
-    tx.onerror = () => reject(tx.error);
-    tx.onabort = () => reject(tx.error || new Error('Import was cancelled'));
-  });
-}
-
-async function extractImportedArtwork(pending) {
-  // Artwork is deliberately processed after the library appears, not during import.
-  for (let i = 0; i < pending.length; i++) {
-    const track = pending[i];
-    if (!track || track.artwork || !track.blob || !/\.mp3$/i.test(track.name || '')) continue;
-    try {
-      const cover = await extractId3Artwork(track.blob);
-      if (cover) { track.artwork = cover; await dbPut(track); }
-    } catch (error) { console.warn('Artwork extraction skipped:', error); }
-    if (i % 4 === 3) await new Promise(resolve => (window.requestIdleCallback ? requestIdleCallback(resolve, { timeout: 250 }) : setTimeout(resolve, 30)));
-  }
-  if (pending.some(track => track && track.artwork)) render();
-}
-
 async function addFiles(fileList, fromMusicFolder = false) {
   let selectedFiles = [...fileList];
-  if (fromMusicFolder) selectedFiles = selectedFiles.filter(file => (file.webkitRelativePath || '').split('/').length > 1);
-  const files = selectedFiles.filter(file => !/\.m3u8?$/i.test(file.name) && ((file.type || '').startsWith('audio/') || supported.test(file.name)));
+  if (fromMusicFolder) {
+    // Any folder works; only audio files inside it are imported.
+    selectedFiles = selectedFiles.filter(file => (file.webkitRelativePath || '').split('/').length > 1);
+  }
+  const files = selectedFiles.filter(file => !/\.m3u8?$/i.test(file.name) && (file.type.startsWith('audio/') || supported.test(file.name)));   // playlists (.m3u) are not songs
   if (!files.length) return;
-
-  const existingByKey = new Map(tracks.map(track => [`${track.name}|${track.size}`, track]));
-  const artworkPending = [];
-  const batch = [];
-  const flushEvery = 100;
-  for (let i = 0; i < files.length; i++) {
-    const file = files[i];
-    const key = `${file.name}|${file.size}`;
-    const existing = existingByKey.get(key);
+  for (const file of files) {
+    const existing = tracks.find(t => t.name === file.name && t.size === file.size);
+    const cover = existing?.artwork || await extractId3Artwork(file);
     if (existing) {
       existing.blob = file;
+      existing.artwork = cover || existing.artwork || null;
       existing.lastModified = file.lastModified || existing.lastModified;
-      batch.push(existing);
-      if (!existing.artwork) artworkPending.push(existing);
+      await dbPut(existing);
     } else {
-      const created = { id: makeId(), name: file.name, title: titleFrom(file.name), artist: 'Unknown artist', size: file.size, lastModified: file.lastModified || 0, blob: file, artwork: null, added: Date.now() + i };
-      existingByKey.set(key, created);
-      batch.push(created);
-      artworkPending.push(created);
+      await dbPut({ id: makeId(), name: file.name, title: titleFrom(file.name), artist: 'Unknown artist', size: file.size, lastModified: file.lastModified || 0, blob: file, artV: 2, artwork: cover, added: Date.now() });
     }
-    if (batch.length >= flushEvery) { await writeTrackBatch(batch.splice(0)); await new Promise(resolve => setTimeout(resolve, 0)); }
   }
-  await writeTrackBatch(batch);
   tracks = (await dbGetAll()).sort((a, b) => (a.added || 0) - (b.added || 0));
   $('sectionTitle').textContent = 'Library';
   render();
   $('filePicker').value = '';
   $('folderPicker').value = '';
-  // Do not hold up playback or scrolling while ID3 artwork is extracted.
-  setTimeout(() => extractImportedArtwork(artworkPending), 80);
 }
 
 function createPlaylist() {
@@ -708,10 +605,13 @@ async function trackSrc(track) {
   if (!response.ok) throw new Error('This song could not be opened. It may have been moved or deleted.');
   const data = await response.blob();
   const blob = new Blob([data], { type: track.mime || data.type || 'audio/mpeg' });
-  if (!track.artwork && /\.mp3$/i.test(track.name || '')) {
-    extractId3Artwork(blob).then(cover => {
+  if (!track.artwork) {
+    extractId3Artwork(blob).then(async cover => {
+      if (!cover && track.uri && cap && cap.Plugins && cap.Plugins.MusicScanner && cap.Plugins.MusicScanner.thumbnails) {     // Android can often read pictures we cannot
+        try { const r = await cap.Plugins.MusicScanner.thumbnails({ uris: [track.uri], size: 800 }); const d = r && r.thumbs && r.thumbs[0] && r.thumbs[0].data; if (d) cover = base64ToBlob(d); } catch { }
+      }
       if (!cover) return;
-      track.artwork = cover;
+      track.artwork = cover; delete track.thumb; delete track.thumbFor;
       dbPut(track).catch(() => {});
       if (tracks[currentIndex] === track) updateNow();
       render();
