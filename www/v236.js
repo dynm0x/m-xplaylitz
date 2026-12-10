@@ -1,4 +1,4 @@
-/* m0xplaylitz v2.3.6 — Most Played, playlist artwork and cleaner premium UI. */
+/* m0xplaylitz v2.3.7 — Most Played, playlist artwork and cleaner premium UI. */
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -52,9 +52,11 @@ function renderMostPlayed236() {
 
 function playlistCardMarkup(name,ids,coverUrl) {
   const first=tracks.find(t=>ids.includes(t.id));
-  const fallback=first?(getArtworkURL(first)||getThumbURL(first)):'';
-  const art=coverUrl||fallback;
-  return `<article class="pl-card glass"><div class="pl-cover">${art?`<img src="${art}" alt="${esc(name)} cover">`:'<span>♫</span>'}<label class="pl-cover-edit" title="Choose cover photo">＋<input type="file" accept="image/*" data-pl-cover="${esc(name)}"></label></div><div class="pl-card-info"><strong>${esc(name)}</strong><span>${ids.length} ${ids.length===1?'song':'songs'}</span><div class="pl-card-actions"><button data-pl-open="${esc(name)}">Open</button><button data-pl-play="${esc(name)}">▶ Play</button><button data-pl-rename="${esc(name)}" aria-label="Rename">✎</button><button data-pl-delete="${esc(name)}" aria-label="Delete">×</button></div></div></article>`;
+  const picks=ids.slice(0,4).map(id=>tracks.find(t=>t.id===id)).filter(Boolean);
+  const collage=picks.map(t=>{const u=getArtworkURL(t)||getThumbURL(t);return u?`<img src="${u}" alt="">`:'<span>♫</span>';}).join('');
+  const art=coverUrl||'';
+  const style=Math.abs([...name].reduce((h,c)=>((h*31+c.charCodeAt(0))|0),7))%4;
+  return `<article class="pl-card glass pl-style-${style}"><div class="pl-cover">${art?`<img src="${art}" alt="${esc(name)} cover">`:`<div class="pl-collage">${collage||'<span>♫</span>'}</div>`}<label class="pl-cover-edit" title="Choose cover photo">＋<input type="file" accept="image/*" data-pl-cover="${esc(name)}"></label></div><div class="pl-card-info"><strong>${esc(name)}</strong><span>${ids.length} ${ids.length===1?'song':'songs'}</span><div class="pl-card-actions"><button data-pl-open="${esc(name)}">Open</button><button data-pl-play="${esc(name)}">▶ Play</button><button data-pl-rename="${esc(name)}" aria-label="Rename">✎</button><button data-pl-delete="${esc(name)}" aria-label="Delete">×</button></div></div></article>`;
 }
 async function enhancePlaylistView() {
   if(view!=='playlists' || selectedPlaylist) return;
