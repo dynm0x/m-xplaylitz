@@ -25,6 +25,7 @@
 | Audio Engine | `app.js` (two decks, gain nodes, equal-power crossfade), `v215.js` (crossfade watchdog) |
 | Library Engine | `app.js` (tracks, scan), `v21.js` (Library page, playlists), `v215.js` (folders, tag editor) |
 | Search Engine | `app.js` (`searchKey` cached keys), search tab in `v21.js` |
+| Cover art | `coverart.js` (`extractCover`: ID3v2, MP4 `covr`, FLAC, Ogg/Opus, WAV), `v233.js` (Android thumbnails) |
 | UI Engine | `app.js` (`trackRow`, `bindRows`, `appendMoreRows`), `v21.js` (bars, sheets, player), `v230.js` (render batching) |
 | Navigation | `v21.js` → `M0X.nav` (`go`, `back`); system Back, left-edge swipe and the browser back all end in `handleAppBack()` |
 | Storage | `app.js` (IndexedDB: `dbPut`, `dbDelete`), `M0X.store` (localStorage) |
