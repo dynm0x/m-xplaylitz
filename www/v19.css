@@ -13,10 +13,8 @@ body.has-tracks .welcome-row,body.has-tracks .feature{display:none}
 .rec19 .art19{width:112px;height:112px;flex:none;border-radius:20px;background:linear-gradient(145deg,#2a8f7a,#1d3f63) center/cover;box-shadow:0 12px 30px rgba(0,0,0,.3)}
 .rec19 small{font-size:11px;opacity:.65}.rec19 strong{display:block;font-size:19px;margin:2px 0 4px}.rec19 p{margin:0 0 10px;font-size:12px;opacity:.75}
 .pick19{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}.pick19::-webkit-scrollbar{display:none}
-.pick19 button{flex:none;width:132px;background:none;color:var(--ink);text-align:left;padding:0;min-width:0}
-.pick19 .pick-art19{width:132px;height:132px;border-radius:18px;overflow:hidden;background:#17191d;display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.18)}
-.pick19 .pick-art19 img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
-.pick19 .pick-art19.no-art::after{content:'♫';font-size:34px;color:#777}
+.pick19 button{flex:none;width:132px;background:none;color:var(--ink);text-align:left;padding:0}
+.pick19 .art19{width:132px;height:132px;border-radius:18px;background:linear-gradient(145deg,#c9d9df,#7ea2b0) center/cover;display:grid;place-items:center;font-size:34px;color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.18)}
 .pick19 b{display:block;font-size:12.5px;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pick19 i{font-style:normal;font-size:11px;opacity:.6}
 .nav19{display:none;position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));width:min(420px,calc(100% - 24px));height:60px;border-radius:999px;padding:0 8px;justify-content:space-around;align-items:center}
 .nav19 button{width:56px;height:46px;border-radius:999px;background:transparent;color:var(--ink);font-size:22px}
@@ -25,7 +23,3 @@ body.has-tracks .welcome-row,body.has-tracks .feature{display:none}
 .toast19{position:fixed;z-index:80;left:50%;bottom:150px;transform:translateX(-50%);background:rgba(20,28,34,.92);color:#fff;padding:11px 18px;border-radius:999px;font-size:13px;font-weight:700;max-width:90%;text-align:center}
 .fold19{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.fold19 b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lib-btn{display:block;width:100%;text-align:left;padding:14px 16px;margin:8px 0;border-radius:16px;background:rgba(255,255,255,.35);color:var(--ink);font-weight:700;font-size:14px;border:1px solid var(--glass-edge)}.lib-btn small{display:block;font-weight:500;opacity:.7;margin-top:2px;font-size:11.5px}
-
-/* v2.3.9 picked-art fix: keep the final cards clear of the fixed player/navigation. */
-#home19{padding-bottom:calc(150px + env(safe-area-inset-bottom));}
-@media(max-width:900px){#home19{padding-bottom:calc(170px + env(safe-area-inset-bottom));}.pick19{padding-bottom:14px;}}
