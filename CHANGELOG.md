@@ -143,3 +143,10 @@ Architecture: one application state (`M0X.state`) and one navigation controller 
 
 ## 1.6.2
 - New vinyl app icon
+
+## 2.4.0 — 2026-12-11
+- Corrected fixed mini-player and bottom navigation placement with Android safe-area insets.
+- Renamed the bottom navigation destination from Library to Playlists.
+- Refreshed Local Files detail into a compact Spotify-inspired list with duration, cached artwork, artist/album labels, and green shuffle/play controls.
+- Removed legacy Local Files filter and Save as playlist controls from the detail view.
+- Set playlist hero cover height to 340px with top and bottom gradients.

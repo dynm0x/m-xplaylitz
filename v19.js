@@ -21,15 +21,7 @@ function renderHome() {
   const day = Math.floor(Date.now() / 864e5), mix = seeded(tracks, day).slice(0, 25);
   $q('.rec19').innerHTML = `<div class="art19" ${artStyle(mix[0])}></div><div><small>Daily Mix</small><strong>Made from your library</strong><p>${mix.length} songs · refreshes every day</p><button class="primary-btn" id="mix19">▶ Play mix</button></div>`;
   const seen = new Set(recent.slice(0, 10)), picks = seeded(tracks.filter(t => !seen.has(t.id)), day + 7).slice(0, 12);
-  // Picked for you: render the exact scanned artwork URL used by the library rows.
-  // Use a real <img> so cover art is not lost as a CSS background on mobile browsers.
-  $q('.pick19').innerHTML = (picks.length ? picks : tracks.slice(0, 12)).map(t => {
-    const image = getThumbURL(t);
-    const art = image
-      ? `<div class="pick-art19"><img src="${esc(image)}" alt="${esc(t.title)} cover" loading="lazy" decoding="async" onerror="this.remove();this.parentElement.classList.add('no-art')"></div>`
-      : `<div class="pick-art19 no-art" aria-label="No artwork"></div>`;
-    return `<button type="button" data-id="${t.id}">${art}<b>${esc(t.title)}</b><i>${esc(t.artist || 'Local file')}</i></button>`;
-  }).join('');
+  $q('.pick19').innerHTML = (picks.length ? picks : tracks.slice(0, 12)).map(t => `<button data-id="${t.id}"><div class="art19" ${artStyle(t)}>${getThumbURL(t) ? '' : '♫'}</div><b>${esc(t.title)}</b><i>${esc(t.artist || 'Local file')}</i></button>`).join('');
   $('mix19').onclick = () => playIds(mix.map(t => t.id));
 }
 home.addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) { const i = idxOf(b.dataset.id); if (i >= 0) { queue = []; renderQueue(); playTrack(i); } } });
