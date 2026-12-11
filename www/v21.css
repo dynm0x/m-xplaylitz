@@ -278,3 +278,71 @@ body.dark .search-scopes238 button.on{background:#ff334d;color:#fff;border-color
 #lib21 .pl21 b[data-font-style="2"]{font-family:Georgia,'Times New Roman',serif;font-style:italic}
 #lib21 .pl21 b[data-font-style="3"]{font-family:system-ui,sans-serif;font-weight:900;letter-spacing:-.6px}
 #lib21 .pl21 b[data-font-style="4"]{font-family:'Trebuchet MS',system-ui,sans-serif;font-weight:800}
+
+/* v2.3.9 — functional local Search field and editorial playlist profile styling */
+.search-scopes238{flex-wrap:wrap;align-items:center}
+.t21-search .search-scopes238 .search-field239{display:flex!important;flex:1 0 100%;width:100%;max-width:none;min-height:56px;box-sizing:border-box;align-items:center;gap:12px;margin:8px 0 4px;padding:0 17px;border-radius:18px;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.16);color:#aeb4bd}
+.t21-search .search-field239 span{font-size:23px;line-height:1}
+.t21-search .search-field239 input{display:block!important;visibility:visible!important;opacity:1!important;width:100%;min-width:0;min-height:54px;padding:12px 0;background:transparent!important;border:0!important;outline:0!important;color:#f4f5f7!important;font-size:16px!important;box-shadow:none!important}
+.t21-search .search-field239 input::placeholder{color:#9ca3ad;opacity:1}
+.t21-search.q21 #trackList{display:block}
+#plDetail21 .dcov{position:relative;width:min(84vw,390px);margin:8px auto 0;border-radius:19px;overflow:hidden;box-shadow:0 18px 46px rgba(0,0,0,.48),0 0 0 1px rgba(255,255,255,.14)}
+#plDetail21 .dname{font-size:clamp(36px,9vw,54px);line-height:1.02;letter-spacing:-1.5px;margin:22px 4px 10px;max-width:100%;overflow-wrap:anywhere}
+#plDetail21 .dname[data-font-style="0"],#lib21 .pl21 b[data-font-style="0"]{font-family:Georgia,'Times New Roman',serif;font-weight:700;letter-spacing:-1.4px}
+#plDetail21 .dname[data-font-style="1"],#lib21 .pl21 b[data-font-style="1"]{font-family:'Arial Narrow',Impact,sans-serif;font-weight:900;letter-spacing:.3px;text-transform:uppercase}
+#plDetail21 .dname[data-font-style="2"],#lib21 .pl21 b[data-font-style="2"]{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:600;letter-spacing:-1px}
+#plDetail21 .dname[data-font-style="3"],#lib21 .pl21 b[data-font-style="3"]{font-family:'Trebuchet MS',system-ui,sans-serif;font-weight:800;letter-spacing:-1.8px}
+#plDetail21 .dname[data-font-style="4"],#lib21 .pl21 b[data-font-style="4"]{font-family:system-ui,sans-serif;font-weight:900;letter-spacing:-1.1px}
+#plDetail21 .dmeta{font-size:14px}
+#plDetail21 .dact{padding-top:18px;padding-bottom:16px}
+#plDetail21 .tools21{gap:9px;padding:10px 0 15px}
+#plDetail21 .tools21 button{border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.075);padding:11px 16px;font-size:13px}
+#plDetail21 .dsongs{border-top:1px solid rgba(255,255,255,.1);padding-top:8px}
+#plDetail21 .srow{min-height:72px;gap:13px;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.07)}
+#plDetail21 .srow .cv{width:66px;border-radius:11px;overflow:hidden}
+#plDetail21 .srow b{font-size:15px;font-weight:750}
+#plDetail21 .srow span{font-size:13px}
+.custom-playlist-cover239{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.cover-photo-control239{position:absolute;z-index:3;right:10px;bottom:10px;display:flex;align-items:center;gap:6px;padding:9px 12px;border-radius:999px;background:rgba(0,0,0,.68);border:1px solid rgba(255,255,255,.4);color:#fff;font-size:12px;font-weight:750;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.cover-photo-control239 input{display:none}
+@media(max-width:560px){.t21-search .search-scopes238{gap:7px}.t21-search .search-scopes238>button{padding:9px 13px}.t21-search .search-field239{margin-top:10px!important}#plDetail21 .dcov{width:min(84vw,390px)}#plDetail21 .tools21{overflow-x:auto}#plDetail21 .srow .cv{width:58px}}
+
+/* ===== Editorial artist-inspired playlist detail (v2.3.9) ===== */
+#plDetail21.editorial-playlist239{padding-bottom:calc(var(--sab) + 190px)}
+#plDetail21.editorial-playlist239 .plHero239{position:relative;width:100%;height:min(58vh,560px);min-height:390px;overflow:hidden;margin:0 0 0}
+#plDetail21.editorial-playlist239 .plHero239>.dcov{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;margin:0;border-radius:0;box-shadow:none;opacity:.96}
+#plDetail21.editorial-playlist239 .plHero239>.dcov>.cov4,
+#plDetail21.editorial-playlist239 .plHero239>.dcov>.cov1{width:100%;height:100%}
+#plDetail21.editorial-playlist239 .plHero239>.dcov .c{background-size:cover;background-position:center}
+#plDetail21.editorial-playlist239 .plHero239:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.22) 0%,rgba(0,0,0,.02) 32%,rgba(5,5,7,.48) 67%,#050507 100%)}
+#plDetail21.editorial-playlist239 .plTop239{position:absolute;z-index:4;top:calc(var(--sat) + 10px);left:12px;right:12px;display:flex;align-items:center;justify-content:space-between}
+#plDetail21.editorial-playlist239 .plTop239 .back21,#plDetail21.editorial-playlist239 .plTopBtn239{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.36);border:1px solid rgba(255,255,255,.22);color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#plDetail21.editorial-playlist239 .plTopRight239{display:flex;gap:8px}
+#plDetail21.editorial-playlist239 .plTopBtn239{font-size:18px}
+#plDetail21.editorial-playlist239 .plHeroInfo239{position:absolute;z-index:3;left:20px;right:20px;bottom:15px;display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+#plDetail21.editorial-playlist239 .plEyebrow239{font-size:11px;letter-spacing:2px;font-weight:800;color:rgba(255,255,255,.78);text-transform:uppercase}
+#plDetail21.editorial-playlist239 .dname{font-size:clamp(36px,9vw,54px);line-height:1;max-width:100%;margin:0;text-transform:none;text-shadow:0 2px 18px rgba(0,0,0,.25)}
+#plDetail21.editorial-playlist239 .down{padding:0;font-size:14px}
+#plDetail21.editorial-playlist239 .dmeta{padding:0;font-size:13px;color:rgba(255,255,255,.72)}
+#plDetail21.editorial-playlist239 .dact{width:100%;padding:8px 0 2px;gap:10px}
+#plDetail21.editorial-playlist239 .addm21{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.22);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#plDetail21.editorial-playlist239 .play21{background:#fff;color:#111;width:56px;height:56px}
+#plDetail21.editorial-playlist239 .plFeature239{position:relative;z-index:5;margin:-7px 12px 0;padding:13px 12px;border-radius:19px;background:rgba(255,255,255,.085);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+#plDetail21.editorial-playlist239 .plFeatureHead239{display:flex;align-items:center;gap:12px;min-width:0}
+#plDetail21.editorial-playlist239 .plFeatureArt239{width:54px;height:54px;flex:0 0 54px;border-radius:10px;overflow:hidden}
+#plDetail21.editorial-playlist239 .plFeatureArt239 .cov1{width:100%;height:100%}
+#plDetail21.editorial-playlist239 .plFeatureInfo239{flex:1;min-width:0}
+#plDetail21.editorial-playlist239 .plFeatureInfo239 b{font-size:14px}
+#plDetail21.editorial-playlist239 .plFeatureInfo239 span{font-size:12px}
+#plDetail21.editorial-playlist239 .plFeatureAdd239{width:34px;height:34px;flex:none;border:0;border-radius:50%;background:rgba(255,255,255,.13);color:white;font-size:23px}
+#plDetail21.editorial-playlist239 .plFeatureEmpty239{font-size:13px;opacity:.7;padding:12px}
+#plDetail21.editorial-playlist239 .tools21{padding:14px 4px 10px}
+#plDetail21.editorial-playlist239 .tools21 button{border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.075);padding:10px 14px;font-size:13px}
+#plDetail21.editorial-playlist239 .plTopSongs239{padding:10px 14px 0}
+#plDetail21.editorial-playlist239 .plTopSongs239 h2{font-size:16px;font-weight:850;margin:4px 0 8px}
+#plDetail21.editorial-playlist239 .dsongs{border-top:1px solid rgba(255,255,255,.09);padding-top:5px}
+#plDetail21.editorial-playlist239 .srow{min-height:70px;gap:12px;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.055)}
+#plDetail21.editorial-playlist239 .srow .cv{width:54px;border-radius:10px;overflow:hidden}
+#plDetail21.editorial-playlist239 .srow b{font-size:15px;font-weight:750}
+#plDetail21.editorial-playlist239 .srow span{font-size:12px}
+@media(max-width:560px){#plDetail21.editorial-playlist239 .plHero239{height:min(58vh,560px);min-height:360px}#plDetail21.editorial-playlist239 .plHeroInfo239{left:18px;right:18px}#plDetail21.editorial-playlist239 .plTopSongs239{padding-left:12px;padding-right:12px}}
