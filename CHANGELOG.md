@@ -1,3 +1,10 @@
+## 2.3.9
+- Restored the visible local Search input beneath All/Songs/Artists/Albums/Folders filters.
+- Search filters remain local-library-only and use the selected metadata scope.
+- Applied the previously missing editorial font styles to playlist titles.
+- Added persistent custom cover photo controls to playlist detail artwork.
+- Refined playlist detail artwork, controls, and track-row spacing.
+
 ## 2.3.8
 - Most Played charts now appear only on Home; removed the Most Played smart playlist from Library.
 - Removed the Home search shortcut and Library search shortcut; Search tab now owns local search with Songs, Artists, Albums and Folders scopes.

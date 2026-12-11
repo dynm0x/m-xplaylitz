@@ -1,6 +1,6 @@
-# m0xplaylitz v2.3.8
+# m0xplaylitz v2.3.9
 
-Premium dark Liquid Glass offline music player. v2.3.8 keeps Most Played charts exclusively on Home, moves local search and filters to Search, removes the Library search shortcut, and adds varied editorial typography to playlist titles. Listening statistics continue accumulating locally.
+Premium dark Liquid Glass offline music player. v2.3.9 restores a visible Search input beneath the local filters and applies working editorial playlist typography plus persistent custom playlist cover photos. v2.3.9 keeps Most Played charts exclusively on Home, moves local search and filters to Search, removes the Library search shortcut, and adds varied editorial typography to playlist titles. Listening statistics continue accumulating locally.
 
 <p align="center"><img src="icons/icon-512.png" alt="m0xplaylitz icon" width="168"></p>
 
@@ -12,10 +12,12 @@ Offline-first Liquid Glass music player: local library, playlists, custom crossf
 
 m0xplaylitz plays the music you already own, wrapped in a translucent pearl interface that looks right on phone and desktop. No streaming account, no ads, no internet required.
 
-## What's new in v2.3.8
-- Most Played charts are restricted to Home; removed the Most Played smart tile from Library.
-- Search is moved off Home into its own tab with local filters for songs, artists, albums and folders; Library no longer shows a search shortcut.
-- Playlist names use varied editorial typography with readable, consistent song metadata.
+## What's new in v2.3.9
+- Restored the visible Search field directly beneath the All / Songs / Artists / Albums / Folders filters.
+- Search now filters the local library by the selected metadata scope; it does not launch web search.
+- Playlist detail titles now use five distinct editorial font treatments, selected consistently per playlist.
+- Added a persistent Change cover control to playlist detail artwork, stored in IndexedDB.
+- Refined the playlist hero artwork, action chips and track rows; Most Played remains Home-only.
 
 ## What's new in v2.3.7
 - Album covers now load for MP3, M4A, FLAC, Ogg/Opus and WAV files (the old reader only handled some MP3 tags).
