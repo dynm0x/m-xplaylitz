@@ -1,3 +1,8 @@
+## 2.3.8
+- Most Played charts now appear only on Home; removed the Most Played smart playlist from Library.
+- Removed the Home search shortcut and Library search shortcut; Search tab now owns local search with Songs, Artists, Albums and Folders scopes.
+- Added varied editorial typography to playlist titles while keeping track metadata readable.
+
 ## 2.3.7
 - Playlist cards now use a stable per-playlist editorial typography style and 2×2 artwork collage when no custom cover is selected.
 - Most Played is scoped to Home only; Search and Library no longer show the listening charts.

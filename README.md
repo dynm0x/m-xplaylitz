@@ -1,6 +1,6 @@
-# m0xplaylitz v2.3.7
+# m0xplaylitz v2.3.8
 
-Premium dark Liquid Glass offline music player. v2.3.7 adds Most Played charts (5 songs for the last 7, 30 and 365 days), playlist cover photo uploads saved in IndexedDB, redesigned playlist cards, and a cleaner track list. Listening statistics begin accumulating from this version onward.
+Premium dark Liquid Glass offline music player. v2.3.8 keeps Most Played charts exclusively on Home, moves local search and filters to Search, removes the Library search shortcut, and adds varied editorial typography to playlist titles. Listening statistics continue accumulating locally.
 
 <p align="center"><img src="icons/icon-512.png" alt="m0xplaylitz icon" width="168"></p>
 
@@ -12,6 +12,11 @@ Offline-first Liquid Glass music player: local library, playlists, custom crossf
 
 m0xplaylitz plays the music you already own, wrapped in a translucent pearl interface that looks right on phone and desktop. No streaming account, no ads, no internet required.
 
+## What's new in v2.3.8
+- Most Played charts are restricted to Home; removed the Most Played smart tile from Library.
+- Search is moved off Home into its own tab with local filters for songs, artists, albums and folders; Library no longer shows a search shortcut.
+- Playlist names use varied editorial typography with readable, consistent song metadata.
+
 ## What's new in v2.3.7
 - Album covers now load for MP3, M4A, FLAC, Ogg/Opus and WAV files (the old reader only handled some MP3 tags).
 
@@ -19,7 +24,7 @@ m0xplaylitz plays the music you already own, wrapped in a translucent pearl inte
 - Album covers show before a song is played; folder scan reads tags from Android's index; smoother scrolling, taps and full-screen player.
 
 ## What's new in v2.3.2
-- Library: Artists, Folders and smart playlists (Favorites, Most Played, Recently Played).
+- Library: Playlists, Artists, Albums, Folders and Songs, with Favorites and Recently Played smart lists. Most Played is Home-only.
 - Sleep timer: end of current song and custom minutes. 15 skins. Playback restore after restart.
 - Open Spotify / Apple Music / YouTube Music from Settings.
 - Not part of this app on purpose: ads, in-app purchases, Firebase and push notifications (no account, no ads, no tracking).

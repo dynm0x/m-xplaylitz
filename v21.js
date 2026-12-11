@@ -34,9 +34,8 @@ if (savedFade) fr.value = savedFade; $('fadeValue').textContent = `${fr.value} s
 fr.addEventListener('input', () => LS.setItem(P + 'fade', fr.value));
 $q('.avatar') && ($q('.avatar').onclick = () => go('playlists'));
 
-/* ---------- Home: search pill + Your-tracks sub-filters ---------- */
+/* ---------- Home: keep search off Home; search lives on its own tab ---------- */
 const home = $('home19');
-if (home) { const hs = document.createElement('button'); hs.className = 'hs21'; hs.dataset.go = 'search'; hs.innerHTML = '<span>⌕</span> Search your music…'; home.prepend(hs); home.addEventListener('click', e => { if (e.target.closest('[data-go=search]')) go('search'); }); }
 const sub = document.createElement('div'); sub.id = 'subtabs21'; sub.className = 'sub21';
 sub.innerHTML = '<button data-v="all" class="on">All</button><button data-v="favorites">Favorites</button><button data-v="recent">Recently played</button>';
 $q('.section-heading').before(sub);
@@ -145,7 +144,7 @@ const det = document.createElement('section'); det.id = 'plDetail21'; det.hidden
 mainCol.append(lib, det);
 
 const plays = () => { try { return (JSON.parse(localStorage.getItem('m0xplaylitz-stats')) || {}).plays || {}; } catch { return {}; } };
-const SMART = { fav: ['Favorites', 'c smart-fav', '♥'], most: ['Most Played', 'c smart-most', '★'], recent: ['Recently Played', 'c smart-recent', '◷'] };
+const SMART = { fav: ['Favorites', 'c smart-fav', '♥'], recent: ['Recently Played', 'c smart-recent', '◷'] }; // Most Played is Home-only
 function smartList(kind) {
   if (kind === 'fav') return tracks.filter(t => favorites.has(t.id));
   if (kind === 'recent') return recent.map(T).filter(Boolean);
@@ -183,7 +182,7 @@ function renderLib() {
   } else {
     body = tracks.length ? tracks.map(t => `<div class="row21" data-play="${t.id}"><div class="cv">${cover([t])}</div><div class="i"><b>${esc(t.title)}</b><span><i class="dl" style="font-style:normal;color:#1db954">↓</i> ${esc(t.artist || 'Unknown artist')}</span></div></div>`).join('') : '<p class="subtle" style="text-align:center;padding:40px 0">Nothing on this device yet.</p>';
   }
-  lib.innerHTML = `<div class="lh"><h2>Your Library</h2><div><button data-a="m3u" aria-label="Import .m3u playlist" title="Import .m3u playlist">⇪</button><button data-a="search" aria-label="Search">⌕</button><button data-a="create" aria-label="Create playlist">＋</button></div></div>
+  lib.innerHTML = `<div class="lh"><h2>Your Library</h2><div><button data-a="m3u" aria-label="Import .m3u playlist" title="Import .m3u playlist">⇪</button><button data-a="create" aria-label="Create playlist">＋</button></div></div>
 <div class="pills21">${[['playlists', 'Playlists'], ['artists', 'Artists'], ['albums', 'Albums'], ['folders', 'Folders'], ['downloaded', 'Songs']].map(([k, l]) => `<button data-p="${k}" class="${libPill === k ? 'on' : ''}">${l}</button>`).join('')}</div>
 <div class="ls"><button data-a="sort">↓↑ ${{ recents: 'Recents', az: 'A–Z', created: 'Created' }[libSort]}</button><button data-a="layout">${libList ? '▦' : '☰'}</button></div>${body}`;
 }

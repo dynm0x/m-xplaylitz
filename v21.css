@@ -255,3 +255,26 @@ html,body{overscroll-behavior-x:none}
 .np-panel,.np-sheet .np-panel{-webkit-overflow-scrolling:touch}
 #npSeek{touch-action:none}
 .sheet-card,.bs21-card{will-change:transform}
+
+/* v2.3.8 — strict page separation and local-only Search scopes */
+body:not(.t21-home) #mostPlayed236{display:none!important}
+body.t21-home #mostPlayed236{display:block}
+.hs21{display:none!important}
+.search-scopes238{display:none;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.search-scopes238::-webkit-scrollbar{display:none}
+.t21-search .search-scopes238{display:flex}
+.search-scopes238 button{flex:0 0 auto;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:9px 15px;background:rgba(255,255,255,.07);color:inherit;font-size:12px;font-weight:700}
+.search-scopes238 button.on{background:#fff;color:#111;border-color:#fff}
+body.dark .search-scopes238 button.on{background:#ff334d;color:#fff;border-color:#ff334d}
+#plDetail21 .dname{font-family:'DM Sans',system-ui,sans-serif;font-weight:850;letter-spacing:-1.2px}
+#plDetail21 .dname[data-font-style="0"]{font-family:Georgia,'Times New Roman',serif;font-weight:700;letter-spacing:-1.4px}
+#plDetail21 .dname[data-font-style="1"]{font-family:'Arial Narrow',Impact,sans-serif;font-weight:900;letter-spacing:.25px;text-transform:uppercase}
+#plDetail21 .dname[data-font-style="2"]{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:600;letter-spacing:-1.3px}
+#plDetail21 .dname[data-font-style="3"]{font-family:system-ui,sans-serif;font-weight:900;letter-spacing:-1.8px}
+#plDetail21 .dname[data-font-style="4"]{font-family:'Trebuchet MS',system-ui,sans-serif;font-weight:800;letter-spacing:-.7px}
+
+#lib21 .pl21 b[data-font-style="0"]{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.5px}
+#lib21 .pl21 b[data-font-style="1"]{font-family:'Arial Narrow',Impact,sans-serif;text-transform:uppercase;letter-spacing:.2px}
+#lib21 .pl21 b[data-font-style="2"]{font-family:Georgia,'Times New Roman',serif;font-style:italic}
+#lib21 .pl21 b[data-font-style="3"]{font-family:system-ui,sans-serif;font-weight:900;letter-spacing:-.6px}
+#lib21 .pl21 b[data-font-style="4"]{font-family:'Trebuchet MS',system-ui,sans-serif;font-weight:800}
