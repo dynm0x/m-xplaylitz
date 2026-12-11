@@ -1,4 +1,4 @@
-/* m0xplaylitz v2.4.0 — Local Files refresh, safe bottom layout and playlist cover sizing. */
+/* m0xplaylitz v2.4.1 — Local Files refresh, safe bottom layout and playlist cover sizing. */
 (() => {
   'use strict';
   const $ = (s, r=document) => r.querySelector(s);
@@ -45,7 +45,7 @@
   document.head.appendChild(style);
 
   // Correct the existing navigation label without replacing its working routing.
-  const fixNav = () => { const b = $('.bar21 [data-t="playlists"] span'); if (b) b.textContent = 'Playlists'; };
+  const fixNav = () => { const b = $('.bar21 [data-t="playlists"] span'); if (b && b.textContent.trim() !== 'Playlists') b.textContent = 'Playlists'; };
 
   const formatDuration = seconds => {
     const mins = Math.floor((Number(seconds) || 0) / 60);

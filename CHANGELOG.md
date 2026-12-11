@@ -1,3 +1,8 @@
+## 2.4.1 — Freeze hotfix
+- Fixed a self-triggering navigation MutationObserver: the Playlists label is now updated only when its text actually differs, preventing an endless DOM mutation loop that could freeze the entire interface.
+- Kept the existing v2.4.0 layout and Local Files changes; no playback/scanning engine rewrite.
+- Verified JavaScript syntax across the packaged scripts and checked that every script referenced by both web entry points exists.
+
 ## 2.3.9
 - Restored the visible local Search input beneath All/Songs/Artists/Albums/Folders filters.
 - Search filters remain local-library-only and use the selected metadata scope.
