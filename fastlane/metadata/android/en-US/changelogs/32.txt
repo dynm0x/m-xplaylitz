@@ -1,3 +1,0 @@
-- Artists, Folders and smart playlists in Library
-- Sleep timer: end of song and custom time
-- 15 themes, playback restore, open other music apps
