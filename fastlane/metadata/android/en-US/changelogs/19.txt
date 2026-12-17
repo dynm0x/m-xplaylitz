@@ -1,3 +1,0 @@
-- New Home screen and floating glass navigation
-- Scan music folders (with sub-folders) and rescan in one tap
-- Android: scan a folder by path
