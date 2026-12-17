@@ -1,0 +1,48 @@
+/* ===== m0xplaylitz v2.3.6 visual refresh ===== */
+.m236-charts{margin:26px 0 34px;padding:20px 16px 18px;border-radius:26px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.018));border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.m236-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.m236-head span:first-child,.s236-settings-intro>span{font-size:10px;letter-spacing:.18em;color:var(--muted);font-weight:800}
+.m236-head h2{margin:5px 0 0;font-size:25px;letter-spacing:-.045em}
+.m236-live{font-size:9px;letter-spacing:.12em;color:#9aa3ad;border:1px solid rgba(255,255,255,.12);border-radius:99px;padding:7px 9px}
+.m236-periods{display:flex;gap:7px;margin:18px 0 12px;overflow:auto}
+.m236-periods button{padding:9px 13px;border-radius:99px;background:rgba(255,255,255,.07);color:inherit;font-size:12px;white-space:nowrap}
+.m236-periods button.on{background:#fff;color:#111;font-weight:750}
+.m236-track{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:9px 4px;background:transparent;color:inherit;border-bottom:1px solid rgba(255,255,255,.07)}
+.m236-rank{font-size:22px;font-weight:850;letter-spacing:-.06em;color:rgba(255,255,255,.45);width:22px;text-align:center}
+.m236-art{width:48px;height:48px;flex:0 0 48px;border-radius:9px;background:linear-gradient(135deg,#34343a,#141418);background-size:cover;background-position:center;display:grid;place-items:center;font-size:20px}
+.m236-info{min-width:0;flex:1;display:grid;gap:4px}.m236-info b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.m236-info small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m236-count{font-size:11px;color:var(--muted);white-space:nowrap}.m236-empty{padding:22px 12px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6}
+.pl236-cover{position:relative;isolation:isolate;overflow:hidden;border-radius:16px}
+.pl236-cover:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(145deg,color-mix(in srgb,var(--pl-grad-a) 48%,transparent),transparent 56%,color-mix(in srgb,var(--pl-grad-b) 42%,transparent))}
+.pl236-cover .cov1,.pl236-cover .cov4,.pl236-cover .c{position:relative;z-index:1}
+.pl236-title{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.pl236[data-title-font="wide"] .pl236-title{font-family:Impact,'Arial Narrow',sans-serif;letter-spacing:.035em;text-transform:uppercase}
+.pl236[data-title-font="editorial"] .pl236-title{font-family:Georgia,'Times New Roman',serif;font-weight:500;letter-spacing:-.035em}
+.pl236[data-title-font="condensed"] .pl236-title{font-family:'Arial Narrow',Impact,sans-serif;font-stretch:condensed;letter-spacing:.025em}
+.pl236[data-title-font="rounded"] .pl236-title{font-family:'Trebuchet MS',system-ui,sans-serif;font-weight:800;letter-spacing:-.04em}
+.pl236[data-title-font="mono"] .pl236-title{font-family:ui-monospace,monospace;letter-spacing:-.06em}
+.pl236[data-title-font="serif"] .pl236-title{font-family:Georgia,serif;font-style:italic;font-weight:700}
+.pl236[data-title-font="bold"] .pl236-title{font-family:system-ui,sans-serif;font-weight:950;letter-spacing:-.055em}
+.settings236>h2{font-size:30px;letter-spacing:-.05em;margin:8px 0 18px}
+.settings236 .set21{border-radius:24px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.s236-settings-intro{padding:4px 0 14px}
+.s236-settings-intro p{margin:7px 0 4px;color:var(--muted);font-size:13px}
+.settings236 #set21scan{display:flex;align-items:center;gap:13px;width:100%;padding:16px 4px;text-align:left;border-bottom:1px solid rgba(255,255,255,.09)}
+.s236-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#2b805b,#164c38);font-size:20px;color:white}
+.s236-copy{display:grid;gap:5px;flex:1}.s236-copy b{font-size:15px}.s236-copy small{font-size:11px;color:var(--muted);font-weight:400}.s236-chevron{font-size:25px;color:var(--muted)}
+/* Immersive full-screen now playing: existing artwork, lyrics, queue and controls stay functional. */
+.np236{background:#05070b!important;color:#fff}
+.np236 .np-bg{inset:-28px!important;filter:blur(34px) saturate(1.35)!important;opacity:.72!important;transform:scale(1.12)}
+.np236 .np-bg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.16),rgba(0,0,0,.5) 55%,#05070b 100%)}
+.np236 .np-in{padding-top:calc(env(safe-area-inset-top,0px) + 16px)!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px)!important;max-width:620px;margin:auto}
+.np236 .np-top button{width:48px;height:48px;border-radius:50%;background:rgba(20,24,32,.38);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.np236 .np-art{width:min(78vw,430px)!important;height:min(78vw,430px)!important;margin:4vh auto 4vh!important;border-radius:28px!important;overflow:hidden;box-shadow:0 28px 80px rgba(0,0,0,.38)}
+.np236 .np-art img{width:100%;height:100%;object-fit:cover}
+.np236 .np-pill{border:1px solid rgba(255,255,255,.25)!important;background:rgba(8,12,20,.32)!important;border-radius:28px!important;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.np236 .np-pill strong{font-size:23px;letter-spacing:-.04em}
+.np236 .np-pill span{font-size:15px;color:rgba(255,255,255,.65)}
+.np236 .np-ctl button{width:76px;height:76px;border-radius:50%;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.np236 .np-ctl .np-play{width:94px;height:94px;background:rgba(255,255,255,.16)}
+.np236 .np-tabs button{font-size:16px}
+.np236 .np-panel{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.055);border-radius:28px;padding:20px;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+@media(max-width:600px){.m236-charts{margin:18px 0 26px;padding:17px 13px}.np236 .np-art{margin:2vh auto 3vh!important}.np236 .np-ctl button{width:64px;height:64px}.np236 .np-ctl .np-play{width:82px;height:82px}}
