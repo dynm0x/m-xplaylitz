@@ -1,3 +1,0 @@
-- Album covers show before you play a song
-- Smoother scrolling, taps and full-screen player
-- Faster folder scan with titles and artists
