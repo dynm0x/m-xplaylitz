@@ -1,2 +1,0 @@
-- Swipe-back for the player now works in the Android app
-- Settings shows the build version
